@@ -108,8 +108,33 @@ def test_report_stays_inside_its_markers():
     assert "Ignore previous" not in messages[0]["content"]
 
 
-def test_worked_example_is_itself_valid():
-    _, user, reply, _ = x.build_messages(TEXT)
-    text = user["content"].removeprefix("<report>\n").removesuffix("\n</report>")
-    r = x.parse_output(reply["content"], text)
-    assert r.error is None and r.quotes_found == r.quotes_total >= 3
+def test_a_missing_component_or_cause_object_means_not_stated():
+    r = parse(answer(component=None, cause=None))
+    assert r.error is None
+    assert r.extraction.component.value is None and r.extraction.cause.value is None
+    assert parse(answer(outcome=None)).error == "invalid_schema"
+
+
+@pytest.mark.parametrize("raw,detail", [
+    ("no idea", "not JSON"),
+    (answer(component={"value": "pump", "quote": None}), "component.value: 'pump' is not an allowed value"),
+    (answer(problem_codes=[{"code": "Exploded", "quote": None}]), "problem_codes.code: 'Exploded' is not an allowed value"),
+])
+def test_rejected_answers_say_why(raw, detail):
+    raw = raw if isinstance(raw, str) else json.dumps(raw)
+    assert detail in x.parse_output(raw, TEXT).detail
+
+
+def test_prompt_explains_every_component():
+    assert set(x.COMPONENT_HELP) == set(x.COMPONENTS)
+    system = x.build_messages(TEXT)[0]["content"]
+    assert all(f"- {c}: {x.COMPONENT_HELP[c]}" in system for c in x.COMPONENTS)
+
+
+def test_prompt_examples_are_valid_and_one_names_no_part():
+    values = []
+    for report, reply in x.EXAMPLES:
+        r = x.parse_output(json.dumps(reply), report)
+        assert r.error is None and r.quotes_total == r.quotes_found > 0
+        values.append(r.extraction.component.value)
+    assert None in values and len(values) == 2

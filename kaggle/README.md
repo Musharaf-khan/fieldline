@@ -6,6 +6,7 @@ You run both models once over 580 reports. It is free and needs no coding.
 
 - Your Kaggle account must be **phone verified** (Settings, Phone Verification).
   Without it, GPUs and internet access are unavailable.
+- If the prompt changed, delete the old Kaggle dataset first, so the old files aren't used.
 - On your Mac, in the `fieldline` folder, make the upload file:
 
       .venv/bin/fieldline kaggle-pack
@@ -32,13 +33,16 @@ set -e
 pip install -q -U "transformers>=4.56" accelerate bitsandbytes
 SCRIPT=$(find /kaggle/input -name run_extract.py | head -1)
 cd /kaggle/working
-python "$SCRIPT" --model small --limit 4 --out trial_small.jsonl
-python "$SCRIPT" --model reference --limit 4 --out trial_reference.jsonl
+CUDA_VISIBLE_DEVICES=0 python "$SCRIPT" --model small --set tune --out trial_small.jsonl > a.log 2>&1 &
+CUDA_VISIBLE_DEVICES=1 python "$SCRIPT" --model reference --set tune --out trial_reference.jsonl > b.log 2>&1 &
+wait
+tail -n 20 a.log b.log
 ```
 
 4. Run it with the play button. The first run downloads both models.
-   **Good result:** both parts end with `Answers: 4`. If you see an error, stop and
-   send me the last 20 lines.
+   It uses only the 50 practice reports, so the test set stays unseen.
+   **Good result:** both show `Answers: 50`, and the reference model has few problems.
+   If you see an error, stop and send me the output.
 
 ## 3. The full run
 

@@ -100,11 +100,21 @@ def load(model: Model):
     return generate
 
 
+def choose(rows: list[dict], chosen: str | None, ids: str | None, limit: int | None) -> list[dict]:
+    if chosen:
+        rows = [r for r in rows if r["set"] == chosen]
+    if ids:
+        rows = [r for r in rows if r["id"] in set(ids.split(","))]
+    return rows[:limit]
+
+
 def report(rows: list[dict], out: Path) -> None:
     narratives = {r["id"]: r["narrative"] for r in rows}
     results = [parse_output(r["raw"], narratives[r["id"]]) for r in map(json.loads, out.open()) if r["id"] in narratives]
     offered = sum(r.quotes_total for r in results)
     print(f"Answers: {len(results)}. Problems: {dict(Counter(r.error for r in results if r.error)) or 'none'}")
+    for reason, count in Counter(r.detail for r in results if r.error).most_common(15):
+        print(f"  {count} x {reason[:160]}")
     print(f"Quotes that match the report exactly: {sum(r.quotes_found for r in results)} of {offered}")
 
 
@@ -113,13 +123,11 @@ def main() -> None:
     parser.add_argument("--model", choices=MODELS, required=True)
     parser.add_argument("--input", type=Path, default=Path(__file__).resolve().parent / "input.jsonl")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--set", choices=("golden", "tune", "demo", "hard"), help="only this set; use tune for trials")
     parser.add_argument("--ids", help="comma-separated report ids; default is all")
     parser.add_argument("--limit", type=int, help="only the first N reports, for a quick trial")
     args = parser.parse_args()
-    rows = [json.loads(line) for line in args.input.open()]
-    if args.ids:
-        rows = [r for r in rows if r["id"] in set(args.ids.split(","))]
-    rows = rows[: args.limit]
+    rows = choose([json.loads(line) for line in args.input.open()], args.set, args.ids, args.limit)
     model = MODELS[args.model]
     run(rows, load(model), args.out, args.model, model.batch_size)
     report(rows, args.out)

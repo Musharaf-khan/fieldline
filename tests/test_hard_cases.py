@@ -19,6 +19,9 @@ def test_expectations_make_sense():
         assert 40 <= len(c.narrative) <= 4000, c.id
 
 
-def test_prompt_example_does_not_give_away_a_case():
-    shown = x.EXAMPLE_ANSWER["component"]["value"]
-    assert all(shown not in c.expected.components for c in x.load_hard_cases())
+def test_no_prompt_example_shares_a_problem_and_part_with_a_hard_case():
+    for _, reply in x.EXAMPLES:
+        codes = {c["code"] for c in reply["problem_codes"]}
+        for case in x.load_hard_cases():
+            same = codes & set(case.expected.required_codes) and reply["component"]["value"] in case.expected.components
+            assert not same, case.id

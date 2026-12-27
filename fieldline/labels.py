@@ -8,7 +8,7 @@ from pathlib import Path
 
 from pydantic import Field, model_validator
 
-from fieldline.extract import CODE_HELP
+from fieldline.extract import CODE_HELP, COMPONENT_HELP
 from fieldline.schema import CODES, COMPONENTS, Code, Component, Outcome, Strict
 
 SETS = {"practice": "Practice", "test": "Test", "extra": "Extra test"}
@@ -188,7 +188,7 @@ def label_page(group: str, report_id: str, narrative: str, done: int, total: int
         _option("checkbox", "problem_codes", c, k, c, CODE_HELP[c], form) for c, k in zip(CODES, letters)
     ) + _option("checkbox", "problem_codes", "none", "z", "No device problem", "nothing was wrong with the device", form)
     components = "".join(
-        _option("radio", "component", c, f"shift+{k}", nice(c), "", form)
+        _option("radio", "component", c, f"shift+{k}", nice(c), COMPONENT_HELP.get(c, "the report names no part, or only says “pump” or “device”"), form)
         for c, k in zip((*COMPONENTS, "not_stated"), letters)
     )
     outcomes = "".join(

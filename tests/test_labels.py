@@ -7,6 +7,7 @@ from pydantic import ValidationError
 from fieldline import labels as lb
 from fieldline.api import create_app
 from fieldline.dataset import DatasetRow
+from fieldline.extract import COMPONENT_HELP
 
 GOOD = {"problem_codes": ["Crack", "Break"], "component": "housing", "outcome": "no_harm", "cause": "no"}
 
@@ -154,3 +155,10 @@ def test_label_rules():
         lb.Label(**{**base, "problem_codes": ["Crack", "Crack"]})
     with pytest.raises(ValidationError):
         lb.Label(**{**base, "skipped_reason": ""})
+
+
+def test_page_explains_the_parts_like_the_prompt(data):
+    page = client(data).get("/label?set=test").text
+    for text in COMPONENT_HELP.values():
+        assert text in page
+    assert "or only says" in page

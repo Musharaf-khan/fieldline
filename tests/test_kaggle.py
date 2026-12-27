@@ -73,3 +73,16 @@ def test_pack_has_the_right_reports_and_no_answers(tmp_path):
     assert {r["set"] for r in packed} == {"golden", "tune", "demo", "hard"}
     names = {p.relative_to(tmp_path / "pack").as_posix() for p in (tmp_path / "pack").rglob("*") if p.is_file()}
     assert names == {"input.jsonl", "run_extract.py", "fieldline/__init__.py", "fieldline/schema.py", "fieldline/extract.py"}
+
+
+def test_only_the_chosen_set_is_run():
+    assert {r["set"] for r in run_extract.choose(ROWS, chosen="golden", ids=None, limit=None)} == {"golden"}
+    assert len(run_extract.choose(ROWS, chosen="demo", ids=None, limit=4)) == 4
+    assert [r["id"] for r in run_extract.choose(ROWS, chosen=None, ids="3,5", limit=None)] == ["3", "5"]
+
+
+def test_report_says_why_answers_were_rejected(tmp_path, capsys):
+    out = tmp_path / "o.jsonl"
+    out.write_text(json.dumps({"id": "1", "raw": "no idea"}) + "\n")
+    run_extract.report(ROWS, out)
+    assert "1 x not JSON" in capsys.readouterr().out
