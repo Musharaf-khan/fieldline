@@ -1,0 +1,100 @@
+{"report_id":"13257121","problem_codes":["Failure to Calibrate"],"component":"sensor","outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"17368116","problem_codes":["Device Displays Incorrect Message","Battery Problem","Physical Resistance/Sticking"],"component":"battery_power","outcome":"no_harm","cause_stated":false,"note":"Two parts are named: battery and clutch. Pick the main one."}
+{"report_id":"20903632","problem_codes":["Device Displays Incorrect Message"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"18350014","problem_codes":["Device Sensing Problem"],"component":"sensor","outcome":"not_stated","cause_stated":false,"note":null}
+{"report_id":"23053215","problem_codes":["Excess Flow or Over-Infusion"],"component":null,"outcome":"no_harm","cause_stated":false,"note":null}
+{"report_id":"16409135","problem_codes":["Fluid/Blood Leak"],"component":"tubing_set","outcome":"not_stated","cause_stated":false,"note":"She also missed part of her dose. Is that only a result of the leak?"}
+{"report_id":"20402298","problem_codes":[],"component":null,"outcome":"injury","cause_stated":false,"note":"The reaction was \"possibly\" due to stopping early. Does the report describe any pump fault?"}
+{"report_id":"22721666","problem_codes":["Device Displays Incorrect Message","Other"],"component":null,"outcome":"no_harm","cause_stated":false,"note":"“Other” is for the pump turning itself off."}
+{"report_id":"17362459","problem_codes":["Crack"],"component":"pump_mechanism","outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"18839382","problem_codes":["No Display/Image","Other"],"component":"display","outcome":"injury","cause_stated":false,"note":"“Other” is for \"stopped functioning\". The patient's blood pressure dropped, so I chose injury."}
+{"report_id":"13500415","problem_codes":["Device Alarm System","Insufficient Flow or Under Infusion"],"component":null,"outcome":"no_harm","cause_stated":false,"note":"She went to hospital only to continue the infusion, and the form says no injury."}
+{"report_id":"19342923","problem_codes":["Device Displays Incorrect Message"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"18472222","problem_codes":["Battery Problem"],"component":"battery_power","outcome":"no_patient_involved","cause_stated":false,"note":"The fault is the power supply inside the battery module. An electrical problem could also be fair."}
+{"report_id":"22172177","problem_codes":["Device Displays Incorrect Message","Battery Problem"],"component":"battery_power","outcome":"no_patient_involved","cause_stated":false,"note":"Is this an error message, a battery problem, or both?"}
+{"report_id":"19923167","problem_codes":["Fluid/Blood Leak"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"13536348","problem_codes":["Premature Discharge of Battery"],"component":"battery_power","outcome":"no_harm","cause_stated":false,"note":null}
+{"report_id":"13150568","problem_codes":[],"component":null,"outcome":"injury","cause_stated":false,"note":"Air reached the heart, but no pump fault is described."}
+{"report_id":"15178177","problem_codes":["Other","Insufficient Flow or Under Infusion","Failure to Read Input Signal"],"component":null,"outcome":"death","cause_stated":false,"note":"Long report. Checks: it shut down, the infusion stopped, no button worked. The child died from another condition."}
+{"report_id":"21159086","problem_codes":["False Alarm"],"component":null,"outcome":"not_stated","cause_stated":false,"note":"It alarmed though no clamp was closed, and another pump worked. Is that a false alarm?"}
+{"report_id":"19188781","problem_codes":["Electrical /Electronic Property Problem"],"component":null,"outcome":"no_harm","cause_stated":false,"note":null}
+{"report_id":"13260409","problem_codes":["Other"],"component":"other","outcome":"no_harm","cause_stated":false,"note":null}
+{"report_id":"18125138","problem_codes":["Device Sensing Problem","False Alarm"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":"No sensor is named, so the part is “Not stated”. “Sensor” could also be fair."}
+{"report_id":"20757979","problem_codes":["Other","Device Alarm System"],"component":null,"outcome":"not_stated","cause_stated":false,"note":"“Other” is for turning off. The alarm could not be silenced."}
+{"report_id":"13454730","problem_codes":["Excess Flow or Over-Infusion"],"component":null,"outcome":"not_stated","cause_stated":false,"note":null}
+{"report_id":"15265326","problem_codes":["Device Displays Incorrect Message"],"component":null,"outcome":"no_harm","cause_stated":false,"note":null}
+{"report_id":"23004100","problem_codes":["Device Sensing Problem","Circuit Failure"],"component":"circuit_board","outcome":"no_patient_involved","cause_stated":true,"note":"The evaluation found a faulty main board, so I marked the cause as confirmed."}
+{"report_id":"13536305","problem_codes":["Premature Discharge of Battery"],"component":"battery_power","outcome":"no_harm","cause_stated":false,"note":null}
+{"report_id":"16294900","problem_codes":["Fluid/Blood Leak"],"component":"tubing_set","outcome":"no_harm","cause_stated":false,"note":null}
+{"report_id":"23350615","problem_codes":["Device Sensing Problem"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":"No sensor is named, so the part is “Not stated”. “Sensor” could also be fair."}
+{"report_id":"19581057","problem_codes":["Other"],"component":null,"outcome":"no_harm","cause_stated":false,"note":"Burnt smell. An electrical problem could be fair, but the report doesn't say it."}
+{"report_id":"16409030","problem_codes":["Fluid/Blood Leak"],"component":"tubing_set","outcome":"not_stated","cause_stated":false,"note":"It mentions exposures at the facility, but not what happened to this patient."}
+{"report_id":"21941286","problem_codes":["Insufficient Flow or Under Infusion","False Alarm"],"component":null,"outcome":"no_harm","cause_stated":false,"note":null}
+{"report_id":"21786961","problem_codes":["Insufficient Flow or Under Infusion"],"component":null,"outcome":"no_harm","cause_stated":false,"note":null}
+{"report_id":"23260070","problem_codes":["Break","Insufficient Flow or Under Infusion"],"component":"pump_mechanism","outcome":"not_stated","cause_stated":false,"note":"The loose spring is only the patient's guess. Should the part be “Not stated”?"}
+{"report_id":"21577138","problem_codes":["Device Displays Incorrect Message"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"18101454","problem_codes":["Other"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":"The report never says what failed."}
+{"report_id":"20820477","problem_codes":["Insufficient Flow or Under Infusion","Device Sensing Problem"],"component":null,"outcome":"injury","cause_stated":false,"note":"\"Nearly passed away\", but no details of harm. Injury or not stated?"}
+{"report_id":"20953816","problem_codes":["Failure to Read Input Signal"],"component":"keypad","outcome":"no_harm","cause_stated":false,"note":"Touch input counts as keypad here."}
+{"report_id":"23098216","problem_codes":["No Display/Image"],"component":"display","outcome":"no_patient_involved","cause_stated":false,"note":"Seen while evaluating a returned pump, so I treated it as testing."}
+{"report_id":"14565761","problem_codes":["Insufficient Flow or Under Infusion"],"component":null,"outcome":"no_harm","cause_stated":false,"note":null}
+{"report_id":"23545215","problem_codes":["Device Alarm System"],"component":null,"outcome":"not_stated","cause_stated":false,"note":"Admitted to hospital, but the form says injury is unknown."}
+{"report_id":"21593398","problem_codes":["Other"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":"\"VPMR\" is not explained, so I chose “Other”."}
+{"report_id":"17366224","problem_codes":["Insufficient Flow or Under Infusion","False Alarm"],"component":null,"outcome":"death","cause_stated":false,"note":"No blockage was found, so is the occlusion alarm false? Death was believed to be from sepsis."}
+{"report_id":"15574909","problem_codes":["Failure to Calibrate"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"23085462","problem_codes":["Electrical /Electronic Property Problem"],"component":"battery_power","outcome":"no_patient_involved","cause_stated":true,"note":"The investigation found a burned power supply, so the cause is confirmed."}
+{"report_id":"15814075","problem_codes":["Insufficient Flow or Under Infusion"],"component":null,"outcome":"not_stated","cause_stated":false,"note":"The pump also gave no alarm. Add “Device Alarm System” if you think that was a fault too."}
+{"report_id":"23412745","problem_codes":["Break"],"component":"pump_mechanism","outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"22133221","problem_codes":["Device Displays Incorrect Message","Battery Problem"],"component":"battery_power","outcome":"not_stated","cause_stated":false,"note":"Batteries needed replacing far too early. “Premature Discharge of Battery” could also be fair."}
+{"report_id":"23498908","problem_codes":["Device Displays Incorrect Message"],"component":null,"outcome":"no_harm","cause_stated":false,"note":"The symptoms seem linked to the medicine, and the form says no injury from the pump."}
+{"report_id":"22458220","problem_codes":["Device Displays Incorrect Message"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"15539618","problem_codes":["Device Displays Incorrect Message","Other"],"component":"pump_mechanism","outcome":"no_harm","cause_stated":false,"note":"Two parts: motor and top case. “Other” is for the unclear case issue."}
+{"report_id":"21606036","problem_codes":["Other","Insufficient Flow or Under Infusion"],"component":"display","outcome":"injury","cause_stated":false,"note":"“Other” is for the frozen screen. The blood pressure dip counts as harm here."}
+{"report_id":"16305422","problem_codes":["Break"],"component":"pump_mechanism","outcome":"not_stated","cause_stated":false,"note":null}
+{"report_id":"19085857","problem_codes":["Failure to Read Input Signal"],"component":"keypad","outcome":"no_patient_involved","cause_stated":true,"note":"The report blames the tamper switch, so I marked the cause as confirmed."}
+{"report_id":"13456157","problem_codes":["Device Displays Incorrect Message"],"component":"sensor","outcome":"no_patient_involved","cause_stated":false,"note":"A thermistor is a temperature sensor."}
+{"report_id":"16907465","problem_codes":["Other"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"18474328","problem_codes":["Excess Flow or Over-Infusion"],"component":null,"outcome":"not_stated","cause_stated":false,"note":null}
+{"report_id":"20863154","problem_codes":["Other"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"22142355","problem_codes":["Device Sensing Problem"],"component":null,"outcome":"no_harm","cause_stated":false,"note":"\"No disposable\" means it did not detect the cassette. An error message could also be fair."}
+{"report_id":"20080471","problem_codes":["Failure to Calibrate"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":"It failed a pressure test and needed recalibrating. A sensing problem could also be fair."}
+{"report_id":"16385304","problem_codes":["Battery Problem","No Display/Image"],"component":"battery_power","outcome":"injury","cause_stated":false,"note":"The battery brand is only what they believe, so the cause is not confirmed."}
+{"report_id":"23685622","problem_codes":["Excess Flow or Over-Infusion"],"component":null,"outcome":"no_harm","cause_stated":false,"note":null}
+{"report_id":"15702833","problem_codes":["Device Displays Incorrect Message"],"component":"tubing_set","outcome":"death","cause_stated":false,"note":"I used only the first pump. The second pump's battery fault is ignored."}
+{"report_id":"21577032","problem_codes":["Device Displays Incorrect Message"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"21769900","problem_codes":["Insufficient Flow or Under Infusion"],"component":null,"outcome":"no_harm","cause_stated":false,"note":null}
+{"report_id":"21583438","problem_codes":["Break"],"component":"door_latch","outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"21393119","problem_codes":["Device Sensing Problem"],"component":"door_latch","outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"23422814","problem_codes":["Physical Resistance/Sticking"],"component":"door_latch","outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"18075471","problem_codes":["Other"],"component":null,"outcome":"no_harm","cause_stated":false,"note":null}
+{"report_id":"20865839","problem_codes":["Display Difficult to Read"],"component":"display","outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"14939589","problem_codes":["Insufficient Flow or Under Infusion"],"component":null,"outcome":"injury","cause_stated":false,"note":"The clamp was partly closed, but nobody confirms that as the cause."}
+{"report_id":"21458692","problem_codes":["Device Sensing Problem"],"component":"tubing_set","outcome":"not_stated","cause_stated":false,"note":"Is this a detection fault, or just an error message? The cassette is the only part named."}
+{"report_id":"15635869","problem_codes":["Device Sensing Problem"],"component":"sensor","outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"19997079","problem_codes":["Break"],"component":"sensor","outcome":"no_patient_involved","cause_stated":false,"note":"A hole counts as damage. The fluid is only \"possible\", so I left it out."}
+{"report_id":"17140141","problem_codes":["Fluid/Blood Leak"],"component":null,"outcome":"no_harm","cause_stated":false,"note":null}
+{"report_id":"23090397","problem_codes":["Excess Flow or Over-Infusion"],"component":null,"outcome":"no_harm","cause_stated":false,"note":"The weight entered was wrong, but the report doesn't say that caused it."}
+{"report_id":"22143813","problem_codes":["Device Sensing Problem"],"component":"tubing_set","outcome":"no_patient_involved","cause_stated":false,"note":"Is this a detection fault, or just an error message? The cassette is the only part named."}
+{"report_id":"19053616","problem_codes":["Other"],"component":null,"outcome":"no_harm","cause_stated":false,"note":null}
+{"report_id":"22940683","problem_codes":["Fluid/Blood Leak"],"component":"tubing_set","outcome":"no_harm","cause_stated":false,"note":"The form says injury, but she says she feels fine. Is the loose connector a confirmed cause?"}
+{"report_id":"21808407","problem_codes":["Display or Visual Feedback Problem"],"component":"display","outcome":"no_harm","cause_stated":false,"note":"The screens show rounded values. Is this a display problem or a software one?"}
+{"report_id":"13150659","problem_codes":["Battery Problem","No Display/Image","Other"],"component":"battery_power","outcome":"no_patient_involved","cause_stated":false,"note":"“Other” is for not powering on. Battery and display are both named."}
+{"report_id":"19840415","problem_codes":["Break","Display Difficult to Read"],"component":"door_latch","outcome":"no_patient_involved","cause_stated":false,"note":"Two parts: door hinges and display. Pick the main one."}
+{"report_id":"20801549","problem_codes":["Device Sensing Problem"],"component":"tubing_set","outcome":"no_harm","cause_stated":false,"note":"Is this a detection fault, or just an error message? The cassette is the only part named."}
+{"report_id":"22143828","problem_codes":["Device Displays Incorrect Message"],"component":"circuit_board","outcome":"no_harm","cause_stated":false,"note":"The circuit board is only \"likely\". Should the part be “Not stated”?"}
+{"report_id":"16529410","problem_codes":["Battery Problem","Other"],"component":"battery_power","outcome":"no_harm","cause_stated":false,"note":"“Other” is for turning off by itself."}
+{"report_id":"23545046","problem_codes":["No Display/Image"],"component":"display","outcome":"no_harm","cause_stated":false,"note":null}
+{"report_id":"23422569","problem_codes":["Device Displays Incorrect Message"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"14702656","problem_codes":["Device Displays Incorrect Message"],"component":null,"outcome":"death","cause_stated":true,"note":"Their investigation says clamped tubing caused the error. Do you count that as confirmed?"}
+{"report_id":"17197850","problem_codes":["Insufficient Flow or Under Infusion"],"component":null,"outcome":"injury","cause_stated":false,"note":"The patient was admitted to hospital, but the report ends with \"no harm\". I chose injury."}
+{"report_id":"13450768","problem_codes":["Insufficient Flow or Under Infusion"],"component":null,"outcome":"not_stated","cause_stated":false,"note":"The pump also gave no alarm. Add “Device Alarm System” if you think that was a fault too."}
+{"report_id":"18110775","problem_codes":["No Display/Image"],"component":"display","outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"19085792","problem_codes":["Failure to Calibrate"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"21786760","problem_codes":["Excess Flow or Over-Infusion"],"component":null,"outcome":"no_harm","cause_stated":false,"note":"The pump also gave no alarm. Add “Device Alarm System” if you think that was a fault too."}
+{"report_id":"23638515","problem_codes":["Excess Flow or Over-Infusion"],"component":null,"outcome":"injury","cause_stated":false,"note":"The patient needed urgent treatment and had a critical blood test, so I chose injury."}
+{"report_id":"20865845","problem_codes":["Device Displays Incorrect Message"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"17081166","problem_codes":["Communication or Transmission Problem"],"component":"software","outcome":"no_harm","cause_stated":true,"note":"Old orders reached the pumps when the connection returned. Communication or software problem?"}
+{"report_id":"19094929","problem_codes":["Communication or Transmission Problem"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":null}
+{"report_id":"20892652","problem_codes":["Device Sensing Problem"],"component":null,"outcome":"no_patient_involved","cause_stated":false,"note":"No sensor is named, so the part is “Not stated”. “Sensor” could also be fair."}
+{"report_id":"21551575","problem_codes":["Break"],"component":"other","outcome":"no_harm","cause_stated":false,"note":null}
+{"report_id":"15804245","problem_codes":["Insufficient Flow or Under Infusion","Device Alarm System"],"component":"alarm","outcome":"death","cause_stated":false,"note":"The medicine stopped at \"volume complete\", and the alarm could not be heard outside the room."}

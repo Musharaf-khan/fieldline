@@ -198,7 +198,7 @@ def create_site_app(site: Path, corrections: Path, ui: Path | None = None, model
     return app
 
 
-def create_app(data: Path, labels_path: Path) -> FastAPI:
+def create_app(data: Path, labels_path: Path, drafts_path: Path | None = None) -> FastAPI:
     """The page for labelling reports by hand."""
     app = _new_app()
 
@@ -207,13 +207,18 @@ def create_app(data: Path, labels_path: Path) -> FastAPI:
     texts = {r.id: r.narrative for r in rows if r.label_rank is not None}
     sets = {"practice": order[GOLDEN:], "test": order[:FIRST_BATCH], "extra": order[FIRST_BATCH:GOLDEN]}
     saved = labels.load_labels(labels_path)
+    drafts = labels.load_drafts(drafts_path)
+
+    def draft_for(report_id: str):
+        """The draft still waiting to be checked, if any."""
+        return None if report_id in saved else drafts.get(report_id)
 
     def show(group: str, report_id: str, form: dict, error: str = "", status: int = 200) -> HTMLResponse:
         ids = sets[group]
         at = ids.index(report_id)
         page = labels.label_page(
             group, report_id, texts[report_id], sum(i in saved for i in ids), len(ids), form,
-            ids[at - 1] if at else None, error,
+            ids[at - 1] if at else None, error, draft_for(report_id),
         )
         return HTMLResponse(page, status_code=status, headers={"Cache-Control": "no-store"})
 
@@ -225,7 +230,8 @@ def create_app(data: Path, labels_path: Path) -> FastAPI:
         report_id = id or next((i for i in ids if i not in saved), None)
         if report_id is None:
             return HTMLResponse(labels.done_page(set, len(ids), ids[-1] if ids else None))
-        return show(set, report_id, labels.label_to_form(saved[report_id]) if report_id in saved else {})
+        known = saved.get(report_id) or draft_for(report_id)
+        return show(set, report_id, labels.label_to_form(known) if known else {})
 
     @app.post("/label")
     async def post_label(request: Request):
@@ -240,6 +246,7 @@ def create_app(data: Path, labels_path: Path) -> FastAPI:
             return show(group, report_id, form, error.errors()[0]["msg"], 422)
         except ValueError as error:
             return show(group, report_id, form, str(error), 422)
+        label.source = saved[report_id].source if report_id in saved else "checked" if draft_for(report_id) else "hand"
         labels.append_label(labels_path, label)
         saved[report_id] = label
         return RedirectResponse(f"/label?set={group}", status_code=303)

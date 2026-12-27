@@ -73,7 +73,7 @@ def test_saved_label_has_the_chosen_values(data):
     assert row.pop("labelled_at")
     assert row == {
         "report_id": "249", "problem_codes": ["Crack", "Break"], "component": "housing",
-        "outcome": "no_harm", "cause_stated": False, "skipped_reason": None,
+        "outcome": "no_harm", "cause_stated": False, "skipped_reason": None, "source": "hand",
     }
 
 
@@ -162,3 +162,40 @@ def test_page_explains_the_parts_like_the_prompt(data):
     for text in COMPONENT_HELP.values():
         assert text in page
     assert "or only says" in page
+
+
+@pytest.fixture
+def drafted(data):
+    draft = {"report_id": "249", "problem_codes": ["Crack"], "component": None, "outcome": "no_harm",
+             "cause_stated": False, "note": "Is <it> a crack?"}
+    (data / "drafts.jsonl").write_text(json.dumps(draft) + "\n")
+    return TestClient(create_app(data, data / "labels.jsonl", data / "drafts.jsonl"), base_url="http://127.0.0.1")
+
+
+def test_a_draft_is_shown_filled_in_and_clearly_marked(drafted, data):
+    page = drafted.get("/label?id=249").text
+    assert 'value="Crack" checked' in page and 'value="no_harm" checked' in page
+    assert "drafted by AI" in page and "Is &lt;it&gt; a crack?" in page
+    assert not (data / "labels.jsonl").exists()  # a draft alone is never a label
+
+
+def test_a_checked_draft_is_recorded_as_checked_not_by_hand(drafted, data):
+    post(drafted, "249", source="hand")  # the browser can't claim otherwise
+    post(drafted, "248")
+    found = lb.load_labels(data / "labels.jsonl")
+    assert (found["249"].source, found["248"].source) == ("checked", "hand")
+
+
+def test_a_saved_label_is_shown_instead_of_its_draft(drafted):
+    post(drafted, "249", problem_codes="Break")
+    page = drafted.get("/label?id=249").text
+    assert 'value="Break" checked' in page and 'value="Crack" checked' not in page
+
+
+def test_an_existing_hand_label_stays_by_hand_when_edited(drafted, data):
+    lb.append_label(data / "labels.jsonl", lb.Label(
+        report_id="249", problem_codes=[], component=None, outcome="no_harm", cause_stated=False))
+    client = TestClient(create_app(data, data / "labels.jsonl", data / "drafts.jsonl"), base_url="http://127.0.0.1")
+    assert "drafted by AI" not in client.get("/label?id=249").text
+    post(client, "249")
+    assert lb.load_labels(data / "labels.jsonl")["249"].source == "hand"

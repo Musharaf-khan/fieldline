@@ -85,8 +85,8 @@ def main(argv: list[str] | None = None) -> int:
 
             from fieldline.api import create_app
 
-            app = create_app(args.data, args.labels)
-            print(f"Open http://127.0.0.1:{args.port}/label?set=practice  (Control+C stops it)", flush=True)
+            app = create_app(args.data, args.labels, args.labels.with_name("drafts.jsonl"))
+            print(f"Open http://127.0.0.1:{args.port}/label  (Control+C stops it)", flush=True)
             uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
             return 0
         if args.command == "index" or (args.command == "evaluate" and args.search):

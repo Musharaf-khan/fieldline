@@ -201,3 +201,16 @@ def test_hard_case_rules():
     assert not ev.passes(case, answer(["Failure to Calibrate"], None, quote="THE PATIENT WAS INJURED"))
     assert ev.passes(case, answer(["Failure to Calibrate"], None, quote="IT IS NOT TRUE THAT THE PATIENT WAS INJURED"))
     assert not ev.passes(case, "garbage")
+
+
+def test_results_say_how_the_labels_were_made(project):
+    with project.labels.open("a") as f:
+        for i in (0, 1, 2):
+            f.write(label(i, source="checked").model_dump_json() + "\n")
+    drafts = [("0", ["Crack"]), ("1", ["Crack"]), ("2", ["Break"])]
+    write(project.labels.with_name("drafts.jsonl"), [
+        json.dumps({"report_id": i, "problem_codes": c, "component": "housing", "outcome": "no_harm", "cause_stated": False})
+        for i, c in drafts])
+    ev.evaluate(project)
+    d = json.loads(project.details.read_text())
+    assert (d["labels_by_hand"], d["drafts_checked"], d["drafts_changed"]) == (97, 3, 1)

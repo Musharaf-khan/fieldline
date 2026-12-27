@@ -1,6 +1,6 @@
 # Results
 
-Extraction scores will be added here once the hand labels are finished.
+Extraction scores will be added here once a person has checked all 100 test labels.
 
 ## Search
 

@@ -1,4 +1,4 @@
-"""Score every system against hand labels. No published number comes from anywhere else."""
+"""Score every system against labels a person made or checked. No published number comes from anywhere else."""
 
 import hashlib
 import json
@@ -14,7 +14,7 @@ from fieldline.baseline import train_baseline
 from fieldline.dataset import DatasetRow, golden_order
 from fieldline.extract import PROMPT_VERSION, HardCase, load_hard_cases, parse_output
 from fieldline.ingest import SEED
-from fieldline.labels import Label, load_labels
+from fieldline.labels import Label, answers, load_drafts, load_labels
 from fieldline.schema import OUTCOMES, Interval, Metrics, Scores, SystemResult
 
 NEEDED = 100
@@ -37,7 +37,7 @@ class Paths:
 
 @dataclass
 class Item:
-    """One report: the hand label and what a system answered. `codes_only` is for the baseline."""
+    """One report: the label and what a system answered. `codes_only` is for the baseline."""
 
     label: Label
     group: int
@@ -198,6 +198,9 @@ def evaluate(paths: Paths, group: str = "golden") -> Metrics:
             raise ValueError(f"{done} of {NEEDED} test reports are labelled. Scores stay hidden until all are done.")
     used = [labels[i] for i in chosen if i in labels and not labels[i].skipped_reason]
     skipped = sum(i in labels and labels[i].skipped_reason is not None for i in chosen)
+    drafts = load_drafts(paths.labels.with_name("drafts.jsonl"))
+    checked = [x for x in used if x.source == "checked"]
+    changed = sum(x.report_id not in drafts or answers(x) != answers(drafts[x.report_id]) for x in checked)
     if not used:
         raise ValueError("There are no labelled reports to score.")
 
@@ -245,7 +248,8 @@ def evaluate(paths: Paths, group: str = "golden") -> Metrics:
     if group == "golden":
         paths.metrics.parent.mkdir(parents=True, exist_ok=True)
         full = {
-            "made_from": fingerprint(paths), "skipped": skipped, "systems": details,
+            "made_from": fingerprint(paths), "skipped": skipped, "labels_by_hand": len(used) - len(checked),
+            "drafts_checked": len(checked), "drafts_changed": changed, "systems": details,
             "always_most_common_code": {
                 "code": common,
                 "micro_f1": round(micro_f1([baseline_item(x, [common], group_of(x)) for x in used]), 4),

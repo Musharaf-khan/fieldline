@@ -1,10 +1,11 @@
-"""Hand labels: storage, and the page for making them."""
+"""Labels: storage, and the page where a person makes or checks them."""
 
 import json
 import os
 from datetime import UTC, datetime
 from html import escape
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, model_validator
 
@@ -26,12 +27,24 @@ def now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
+class Draft(Strict):
+    """An AI's suggested answer. It is never scored; a person must check and save it first."""
+
+    report_id: str
+    problem_codes: list[Code]
+    component: Component | None
+    outcome: Outcome
+    cause_stated: bool
+    note: str | None = None
+
+
 class Label(Strict):
     report_id: str
     problem_codes: list[Code]
     component: Component | None
     outcome: Outcome
     cause_stated: bool
+    source: Literal["hand", "checked"] = "hand"  # "checked": a person confirmed or fixed an AI draft
     skipped_reason: str | None = Field(default=None, min_length=1, max_length=300)
     labelled_at: str = Field(default_factory=now)
 
@@ -55,6 +68,16 @@ def load_labels(path: Path) -> dict[str, Label]:
     return labels
 
 
+def load_drafts(path: Path | None) -> dict[str, Draft]:
+    if not path or not path.exists():
+        return {}
+    return {d.report_id: d for d in map(Draft.model_validate_json, path.read_text().splitlines())}
+
+
+def answers(x: Label | Draft) -> tuple:
+    return set(x.problem_codes), x.component, x.outcome, x.cause_stated
+
+
 def append_line(path: Path, line: str) -> None:
     """Add one line and make sure it reaches the disk."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -72,8 +95,8 @@ def append_label(path: Path, label: Label) -> None:
     append_line(path, label.model_dump_json())
 
 
-def label_to_form(label: Label) -> dict[str, list[str]]:
-    if label.skipped_reason:
+def label_to_form(label: Label | Draft) -> dict[str, list[str]]:
+    if isinstance(label, Label) and label.skipped_reason:
         return {"skipped_reason": [label.skipped_reason]}
     return {
         "problem_codes": label.problem_codes or ["none"],
@@ -129,6 +152,7 @@ small{opacity:.75;display:block}kbd{font:12px ui-monospace,monospace;border:1px 
 .bar{position:fixed;inset:auto 0 0;background:Canvas;border-top:1px solid var(--line);padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 button{font:inherit;padding:7px 14px;border-radius:4px;border:1px solid var(--line);cursor:pointer}button.go{background:#0b57a4;color:#fff;border-color:#0b57a4}
 input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:4px;width:220px}
+.draft{border:1px solid var(--accent);border-radius:4px;padding:8px 12px;margin:10px 0}
 .err{border:1px solid #c33;border-radius:4px;padding:8px 12px;margin:10px 0;font-weight:600}
 @media(max-width:800px){.cols{grid-template-columns:1fr}.text{position:static;max-height:none}}
 """
@@ -180,7 +204,7 @@ def done_page(group: str, total: int, previous: str | None) -> str:
 
 
 def label_page(group: str, report_id: str, narrative: str, done: int, total: int,
-               form: dict[str, list[str]], previous: str | None, error: str = "") -> str:
+               form: dict[str, list[str]], previous: str | None, error: str = "", draft: Draft | None = None) -> str:
     letters = "abcdefghijklmnopqrstuvwxyz"
     names = {"door_latch": "Door or latch", "battery_power": "Battery or power", "tubing_set": "Tubing set"}
     nice = lambda v: names.get(v, v.replace("_", " ").capitalize())  # noqa: E731
@@ -198,6 +222,10 @@ def label_page(group: str, report_id: str, narrative: str, done: int, total: int
         "radio", "cause", "no", "7", "No", "missing, only suspected, or still being investigated", form)
     back = f'<a href="/label?set={group}&id={previous}">Previous</a>' if previous else ""
     alert = f'<p class="err" role="alert">{escape(error)}</p>' if error else ""
+    if draft:
+        note = f"<br><b>Look closely:</b> {escape(draft.note)}" if draft.note else ""
+        alert += (f'<p class="draft">These answers were drafted by AI and can be wrong. Read the report first, '
+                  f"then fix anything you disagree with.{note}</p>")
     reason = escape(form.get("skipped_reason", [""])[0])
     body = f"""{alert}
 <form method="post" action="/label" autocomplete="off"><input type="hidden" name="report_id" value="{escape(report_id)}">

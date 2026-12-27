@@ -66,8 +66,8 @@ Copies are collapsed to one report each, keeping the oldest and the number of co
 | Split | Reports | Use |
 |---|---|---|
 | Train | 11,155 | Received before 2022 |
-| Golden | 200 | Final scoring, labelled by hand |
-| Tune | 50 | Prompt and threshold changes, labelled by hand |
+| Golden | 200 | Final scoring. The first 100 are labelled by a person: some from scratch, most by checking an AI draft |
+| Tune | 50 | Prompt and threshold changes, labelled by hand if time allows |
 | Demo | 300 | Shown on the public site |
 | Spare | 4,783 | Fresh reports if the golden set is ever compromised |
 
@@ -92,4 +92,4 @@ Everything except Train was received in 2022 or later.
   single codes will be rough. "Other" has 86.
 - **FDA codes often reflect a later inspection, not the text.** In training data, only
   about 6 in 10 reports coded "Corroded" or "Contamination" mention anything like it.
-  A model reading the text can't learn those reliably. Hand labels follow the text only.
+  A model reading the text can't learn those reliably. Our labels follow the text only.

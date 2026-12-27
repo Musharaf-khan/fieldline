@@ -44,7 +44,7 @@ never change the test labels or train a model without review.
 |---|---|
 | `fieldline ingest`, `dataset` | Download the reports, then group copies and split them |
 | `fieldline kaggle-pack` | Pack reports for the model run ([guide](kaggle/README.md)) |
-| `fieldline label` | Label reports by hand |
+| `fieldline label` | Label reports, or check AI drafts |
 | `fieldline evaluate` | Score every system. `--search` scores the search |
 | `fieldline export` | Write the website files, only if the scores match the current labels and answers |
 
