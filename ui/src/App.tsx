@@ -4,6 +4,7 @@ import { ErrorState, LoadingState } from "./components/StateBox";
 import { loadConfig, loadMeta } from "./lib/api";
 import { useHashRoute } from "./lib/router";
 import type { Config, Meta } from "./lib/types";
+import { BoardPage } from "./pages/BoardPage";
 import { ReportPage } from "./pages/ReportPage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { ResultsPage } from "./pages/ResultsPage";
@@ -69,8 +70,15 @@ export function App() {
     content = <TryPage config={config} />;
   } else if (route.name === "results") {
     content = <ResultsPage onSampleFlag={reportSample} />;
+  } else if (route.name === "board") {
+    content = <BoardPage config={config} onSampleFlag={reportSample} />;
   } else {
-    content = <ErrorState message="This page has not been built yet." />;
+    content = (
+      <div className="state-box">
+        <p>That page does not exist.</p>
+        <a href="#/">Go to Reports</a>
+      </div>
+    );
   }
 
   return (
