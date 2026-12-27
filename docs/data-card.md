@@ -66,8 +66,8 @@ Copies are collapsed to one report each, keeping the oldest and the number of co
 | Split | Reports | Use |
 |---|---|---|
 | Train | 11,155 | Received before 2022 |
-| Golden | 200 | Final scoring. The first 100 are labelled by a person: some from scratch, most by checking an AI draft |
-| Tune | 50 | Prompt and threshold changes, labelled by hand if time allows |
+| Golden | 200 | Final scoring. The first 100 are labelled by AI, not yet checked by a person |
+| Tune | 50 | Prompt trials and picking cut-offs. Not labelled |
 | Demo | 300 | Shown on the public site |
 | Spare | 4,783 | Fresh reports if the golden set is ever compromised |
 

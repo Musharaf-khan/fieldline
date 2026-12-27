@@ -147,9 +147,18 @@ class SystemResult(Strict):
     scores: Scores
 
 
+class LabelCounts(Strict):
+    """Who made the test labels. The Results page says this in words."""
+
+    by_hand: int
+    checked: int  # drafted by AI, then checked by a person
+    ai_only: int
+
+
 class Metrics(Strict):
     sample: bool
     golden_count: int
+    labels: LabelCounts | None = None
     measured_at: str | None
     systems: list[SystemResult]
 

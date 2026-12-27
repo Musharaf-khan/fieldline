@@ -213,4 +213,36 @@ def test_results_say_how_the_labels_were_made(project):
         for i, c in drafts])
     ev.evaluate(project)
     d = json.loads(project.details.read_text())
-    assert (d["labels_by_hand"], d["drafts_checked"], d["drafts_changed"]) == (97, 3, 1)
+    assert d["labels"] == {"by_hand": 97, "checked": 3, "ai_only": 0} and d["drafts_changed"] == 1
+
+
+def draft_all(project, n=100):
+    write(project.labels.with_name("drafts.jsonl"), [
+        json.dumps({"report_id": str(i), "problem_codes": ["Crack"], "component": "housing", "outcome": "no_harm",
+                    "cause_stated": False}) for i in range(n)])
+
+
+def test_ai_labels_are_used_only_when_asked_and_are_counted(project):
+    draft_all(project)
+    write(project.labels, [label(0).model_dump_json(), label(1, source="checked").model_dump_json()])
+    with pytest.raises(ValueError, match="2 of 100"):
+        ev.evaluate(project)
+    metrics = ev.evaluate(project, ai_labels=True)
+    assert metrics.golden_count == 100
+    assert metrics.labels.model_dump() == {"by_hand": 1, "checked": 1, "ai_only": 98}
+
+
+def test_ai_labels_work_with_no_label_file_but_never_with_missing_drafts(project):
+    project.labels.unlink()
+    draft_all(project, 99)
+    with pytest.raises(ValueError, match="99 of 100"):
+        ev.evaluate(project, ai_labels=True)
+    draft_all(project)
+    assert ev.evaluate(project, ai_labels=True).labels.ai_only == 100
+
+
+def test_changed_drafts_make_old_scores_out_of_date(project):
+    draft_all(project)
+    before = ev.fingerprint(project)
+    draft_all(project, 99)
+    assert ev.fingerprint(project) != before

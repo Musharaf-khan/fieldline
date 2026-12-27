@@ -44,7 +44,7 @@ class Label(Strict):
     component: Component | None
     outcome: Outcome
     cause_stated: bool
-    source: Literal["hand", "checked"] = "hand"  # "checked": a person confirmed or fixed an AI draft
+    source: Literal["hand", "checked", "ai"] = "hand"  # "checked": a person confirmed or fixed an AI draft
     skipped_reason: str | None = Field(default=None, min_length=1, max_length=300)
     labelled_at: str = Field(default_factory=now)
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { EmptyState, ErrorState, LoadingState } from "../components/StateBox";
 import { loadMetrics } from "../lib/api";
 import { formatInterval, intervalsOverlap } from "../lib/format";
-import type { Interval, Metrics, Scores } from "../lib/types";
+import type { Interval, LabelCounts, Metrics, Scores } from "../lib/types";
 
 interface ResultsPageProps {
   onSampleFlag: (source: string, isSample: boolean) => void;
@@ -12,7 +12,7 @@ const SCORE_COLUMNS: { key: keyof Scores; label: string; description: string }[]
   {
     key: "problem_codes",
     label: "Problem codes",
-    description: "How closely extracted problem codes match the human-reviewed codes.",
+    description: "How closely extracted problem codes match the test labels.",
   },
   {
     key: "component",
@@ -40,6 +40,18 @@ const SCORE_COLUMNS: { key: keyof Scores; label: string; description: string }[]
     description: "How often the system returns an answer that fits the required structure.",
   },
 ];
+
+function describeLabels({ by_hand, checked, ai_only }: LabelCounts): string {
+  if (by_hand + checked === 0) {
+    return "An AI wrote the test labels, and no person has checked them yet. Treat these scores as provisional.";
+  }
+  const parts = [
+    by_hand > 0 ? `${by_hand} labelled by a person` : "",
+    checked > 0 ? `${checked} drafted by AI and checked by a person` : "",
+    ai_only > 0 ? `${ai_only} labelled by AI only` : "",
+  ].filter(Boolean);
+  return `Test labels: ${parts.join(", ")}.`;
+}
 
 function findClearLeader(metrics: Metrics, key: keyof Scores): string | null {
   const present: { id: string; score: Interval }[] = [];
@@ -108,10 +120,16 @@ export function ResultsPage({ onSampleFlag }: ResultsPageProps) {
       <div className="page-header">
         <h1 className="page-title">Results</h1>
         <span className="muted">
-          Measured on {metrics.golden_count} reviewed reports ·{" "}
+          Measured on {metrics.golden_count} reports ·{" "}
           {metrics.measured_at ? `Measured on ${metrics.measured_at}` : "Not measured yet"}
         </span>
       </div>
+
+      {metrics.labels && (
+        <div className="notice notice-warn" role="note">
+          {describeLabels(metrics.labels)}
+        </div>
+      )}
 
       <p className="muted" style={{ margin: 0 }}>
         Each score is shown as a percentage with its uncertainty range. When two ranges overlap,

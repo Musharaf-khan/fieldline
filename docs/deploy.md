@@ -6,7 +6,7 @@ Nothing here runs by itself. Each step needs the owner's go-ahead.
 
 - The live service needs a Hugging Face account that is **over 30 days old with a
   verified email**. Younger accounts can publish the main site with live extraction off.
-- `fieldline evaluate` has run on all 100 test labels.
+- `fieldline evaluate` has run (with `--ai-labels` while no person has checked the labels).
 
 ## 1. Live service (Gradio Space, ZeroGPU)
 

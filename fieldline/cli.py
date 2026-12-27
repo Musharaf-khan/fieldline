@@ -26,7 +26,8 @@ def main(argv: list[str] | None = None) -> int:
     label.add_argument("--data", type=Path, default=Path("data"))
     label.add_argument("--labels", type=Path, default=Path("golden/labels.jsonl"))
     label.add_argument("--port", type=int, default=8000)
-    score = commands.add_parser("evaluate", help="score every system against the hand labels")
+    score = commands.add_parser("evaluate", help="score every system against the test labels")
+    score.add_argument("--ai-labels", action="store_true", help="use AI drafts for reports no person has checked")
     score.add_argument("--practice", action="store_true", help="score the practice reports and save nothing")
     score.add_argument("--search", action="store_true", help="score the search instead, and save it")
     find = commands.add_parser("index", help="build the search index")
@@ -107,9 +108,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "evaluate":
             from fieldline import evaluate
 
-            metrics = evaluate.evaluate(evaluate.Paths(), "tune" if args.practice else "golden")
+            metrics = evaluate.evaluate(evaluate.Paths(), "tune" if args.practice else "golden", args.ai_labels)
             print(f"{metrics.golden_count} reports" + (", practice only, not saved" if args.practice else ""))
             print(evaluate.as_table(metrics))
+            print(f"Labels: {metrics.labels.model_dump()}")
             return 0
         print(f"OK: {check_site(args.folder)} reports")
     except (OSError, ValueError, httpx.HTTPError) as error:

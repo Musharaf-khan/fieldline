@@ -1,4 +1,4 @@
-"""Score every system against labels a person made or checked. No published number comes from anywhere else."""
+"""Score every system against the test labels. No published number comes from anywhere else."""
 
 import hashlib
 import json
@@ -15,7 +15,7 @@ from fieldline.dataset import DatasetRow, golden_order
 from fieldline.extract import PROMPT_VERSION, HardCase, load_hard_cases, parse_output
 from fieldline.ingest import SEED
 from fieldline.labels import Label, answers, load_drafts, load_labels
-from fieldline.schema import OUTCOMES, Interval, Metrics, Scores, SystemResult
+from fieldline.schema import OUTCOMES, Interval, LabelCounts, Metrics, Scores, SystemResult
 
 NEEDED = 100
 MIN_TUNE_LABELS = 20
@@ -180,25 +180,34 @@ def load_run(path: Path, needed: list[str]) -> dict[str, dict]:
 
 def fingerprint(paths: Paths) -> dict[str, str]:
     """Identifies the exact labels and answers behind a set of scores."""
-    files = {"labels": paths.labels, "small": paths.runs / "small.jsonl", "reference": paths.runs / "reference.jsonl"}
-    return {name: hashlib.sha256(f.read_bytes()).hexdigest() for name, f in files.items()}
+    files = {"labels": paths.labels, "drafts": paths.labels.with_name("drafts.jsonl"),
+             "small": paths.runs / "small.jsonl", "reference": paths.runs / "reference.jsonl"}
+    return {name: hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else "none" for name, f in files.items()}
 
 
-def evaluate(paths: Paths, group: str = "golden") -> Metrics:
-    """Score the golden set and save it, or score the tuning set and only return it."""
+def evaluate(paths: Paths, group: str = "golden", ai_labels: bool = False) -> Metrics:
+    """Score the golden set and save it, or score the tuning set and only return it.
+
+    `ai_labels` fills gaps with AI drafts nobody has checked. The saved scores say how many.
+    """
     rows = [DatasetRow.model_validate_json(x) for x in paths.dataset.open()]
     train = [r for r in rows if r.split == "train"]
     chosen = {r.id: r for r in rows if r.split == group}
     if set(chosen) & {r.id for r in train}:
         raise ValueError("A test report is also in the training data. Fix the split before scoring.")
     labels = load_labels(paths.labels)
+    drafts = load_drafts(paths.labels.with_name("drafts.jsonl"))
     if group == "golden":
-        done = sum(i in labels for i in golden_order(rows)[:NEEDED])
+        first = golden_order(rows)[:NEEDED]
+        if ai_labels:
+            for i in first:
+                if i not in labels and i in drafts:
+                    labels[i] = Label(**drafts[i].model_dump(exclude={"note"}), source="ai")
+        done = sum(i in labels for i in first)
         if done < NEEDED:
             raise ValueError(f"{done} of {NEEDED} test reports are labelled. Scores stay hidden until all are done.")
     used = [labels[i] for i in chosen if i in labels and not labels[i].skipped_reason]
     skipped = sum(i in labels and labels[i].skipped_reason is not None for i in chosen)
-    drafts = load_drafts(paths.labels.with_name("drafts.jsonl"))
     checked = [x for x in used if x.source == "checked"]
     changed = sum(x.report_id not in drafts or answers(x) != answers(drafts[x.report_id]) for x in checked)
     if not used:
@@ -244,12 +253,13 @@ def evaluate(paths: Paths, group: str = "golden") -> Metrics:
             hard_cases_failed=[c.id for c in hard if c.id not in passed])
 
     now = datetime.now(UTC)
-    metrics = Metrics(sample=False, golden_count=len(used), measured_at=now.date().isoformat(), systems=results)
+    made = Counter(x.source for x in used)
+    counts = LabelCounts(by_hand=made["hand"], checked=made["checked"], ai_only=made["ai"])
+    metrics = Metrics(sample=False, golden_count=len(used), labels=counts, measured_at=now.date().isoformat(), systems=results)
     if group == "golden":
         paths.metrics.parent.mkdir(parents=True, exist_ok=True)
         full = {
-            "made_from": fingerprint(paths), "skipped": skipped, "labels_by_hand": len(used) - len(checked),
-            "drafts_checked": len(checked), "drafts_changed": changed, "systems": details,
+            "made_from": fingerprint(paths), "skipped": skipped, "labels": counts.model_dump(), "drafts_changed": changed, "systems": details,
             "always_most_common_code": {
                 "code": common,
                 "micro_f1": round(micro_f1([baseline_item(x, [common], group_of(x)) for x in used]), 4),

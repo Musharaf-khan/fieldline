@@ -3,7 +3,45 @@
 Turns messy FDA infusion pump reports into structured records, with an exact
 quote from the report behind each answer.
 
-*In progress. Real results are not published yet; the bundled data is a sample.*
+![A report beside its extracted record, with quotes underlined in the text](docs/images/report.png)
+
+Every answer links to the words it came from, so a reviewer can check it in seconds.
+Here, "No harm" is a mistake: its quote doesn't support it.
+
+## Results
+
+100 test reports. Ranges are 95% intervals.
+
+| | Problem codes (F1) | Component | Patient outcome | Quotes that match exactly | Usable answers |
+|---|---|---|---|---|---|
+| Simple classifier | 31% (23 to 38) | n/a | n/a | n/a | n/a |
+| Small model, untrained (Qwen3-1.7B) | 41% (31 to 51) | 43% (33 to 53) | 47% (37 to 57) | 87% (81 to 92) | 66% (57 to 75) |
+| Reference model (Qwen3-8B) | 60% (51 to 68) | 60% (50 to 70) | 82% (74 to 89) | 96% (94 to 99) | 99% (97 to 100) |
+
+**These scores are provisional.** An AI assistant (Claude) wrote the test labels from the
+report text. No person has checked them yet. They show
+how well each model agrees with those labels, which may contain mistakes.
+
+**A known failure.** One report says a patient was found to have an air bubble in the heart
+after an infusion, and never says the pump malfunctioned. The reference model still
+reported "Excess Flow or Over-Infusion". On 30 made-up tricky reports, the reference model
+passes 14 and the small model 6. More in [results](docs/results.md).
+
+## How it works
+
+1. **Data:** 24,333 public FDA reports, cleaned, with near-copies grouped so none appears
+   in both training and testing.
+2. **Extraction:** a language model returns problem codes, component, patient outcome and
+   cause, each with a quote. Code checks the answer. Invented categories are rejected, and
+   quotes that aren't in the report are dropped.
+3. **Search:** keywords and embeddings combined, then reranked. It says when there isn't
+   enough evidence.
+4. **Evaluation:** one command scores every system. The site can't be built if the labels
+   or answers changed after scoring.
+5. **Review:** people approve or correct records on screen.
+
+**Next:** fine-tune the small model and let it take over a task only after it proves it
+matches the larger one.
 
 ## Run it on your computer
 
@@ -13,7 +51,7 @@ With Docker:
 docker compose up --build
 ```
 
-Then open http://127.0.0.1:8080. The container downloads nothing while running, and
+Then open http://127.0.0.1:8080. It starts with 9 sample reports. The container downloads nothing while running, and
 only this computer can open it.
 
 Without Docker (Python 3.11+ and Node 22):
@@ -45,7 +83,7 @@ never change the test labels or train a model without review.
 | `fieldline ingest`, `dataset` | Download the reports, then group copies and split them |
 | `fieldline kaggle-pack` | Pack reports for the model run ([guide](kaggle/README.md)) |
 | `fieldline label` | Label reports, or check AI drafts |
-| `fieldline evaluate` | Score every system. `--search` scores the search |
+| `fieldline evaluate` | Score every system. `--ai-labels` uses AI drafts where no person has checked. `--search` scores the search |
 | `fieldline export` | Write the website files, only if the scores match the current labels and answers |
 
 ## Data

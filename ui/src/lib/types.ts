@@ -107,9 +107,16 @@ export interface SystemResult {
   scores: Scores;
 }
 
+export interface LabelCounts {
+  by_hand: number;
+  checked: number;
+  ai_only: number;
+}
+
 export interface Metrics {
   sample: boolean;
   golden_count: number;
+  labels?: LabelCounts | null;
   measured_at: string | null;
   systems: SystemResult[];
 }

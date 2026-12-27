@@ -1,0 +1,103 @@
+{
+  "sample": false,
+  "golden_count": 100,
+  "labels": {
+    "by_hand": 0,
+    "checked": 0,
+    "ai_only": 100
+  },
+  "measured_at": "2026-12-27",
+  "systems": [
+    {
+      "id": "tfidf",
+      "name": "Simple classifier",
+      "kind": "baseline",
+      "scores": {
+        "problem_codes": {
+          "value": 0.3056,
+          "low": 0.2308,
+          "high": 0.3791
+        },
+        "component": null,
+        "outcome": null,
+        "cause_stated": null,
+        "quote_exact": null,
+        "valid_output": null
+      }
+    },
+    {
+      "id": "small",
+      "name": "Small model, untrained (Qwen3-1.7B)",
+      "kind": "small",
+      "scores": {
+        "problem_codes": {
+          "value": 0.4105,
+          "low": 0.3111,
+          "high": 0.5078
+        },
+        "component": {
+          "value": 0.43,
+          "low": 0.33,
+          "high": 0.53
+        },
+        "outcome": {
+          "value": 0.47,
+          "low": 0.37,
+          "high": 0.57
+        },
+        "cause_stated": {
+          "value": 0.6,
+          "low": 0.5,
+          "high": 0.69
+        },
+        "quote_exact": {
+          "value": 0.8671,
+          "low": 0.8075,
+          "high": 0.9198
+        },
+        "valid_output": {
+          "value": 0.66,
+          "low": 0.57,
+          "high": 0.75
+        }
+      }
+    },
+    {
+      "id": "reference",
+      "name": "Reference model (Qwen3-8B)",
+      "kind": "reference",
+      "scores": {
+        "problem_codes": {
+          "value": 0.5963,
+          "low": 0.5091,
+          "high": 0.6825
+        },
+        "component": {
+          "value": 0.6,
+          "low": 0.5,
+          "high": 0.7
+        },
+        "outcome": {
+          "value": 0.82,
+          "low": 0.74,
+          "high": 0.89
+        },
+        "cause_stated": {
+          "value": 0.81,
+          "low": 0.73,
+          "high": 0.88
+        },
+        "quote_exact": {
+          "value": 0.9645,
+          "low": 0.9366,
+          "high": 0.9862
+        },
+        "valid_output": {
+          "value": 0.99,
+          "low": 0.97,
+          "high": 1.0
+        }
+      }
+    }
+  ]
+}

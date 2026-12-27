@@ -1,0 +1,158 @@
+{
+  "made_from": {
+    "labels": "none",
+    "drafts": "58065641f711109372a14ee5d6430586a07ae49480003e371aa08c9eeccf0f4d",
+    "small": "41ded8d5b6b4eb5b0488740c59c6fb5dad568cbaeffd4f81b809c13aea08727b",
+    "reference": "1406456a72efe60c730517f7a3101f4b93f57332eddfb11e3fabd8fb419b955e"
+  },
+  "skipped": 0,
+  "labels": {
+    "by_hand": 0,
+    "checked": 0,
+    "ai_only": 100
+  },
+  "drafts_changed": 0,
+  "systems": {
+    "tfidf": {
+      "macro_f1": 0.1912,
+      "micro_f1_without_other": 0.2946,
+      "threshold": 0.3,
+      "threshold_chosen_on": "FDA codes"
+    },
+    "small": {
+      "macro_f1": 0.3523,
+      "micro_f1_without_other": 0.4302,
+      "model": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "prompt_version": "2",
+      "median_ms_per_report": 917.0,
+      "outcome_recall": {
+        "death": {
+          "recall": 0.4,
+          "examples": 5
+        },
+        "injury": {
+          "recall": 0.1111,
+          "examples": 9
+        },
+        "no_harm": {
+          "recall": 0.303,
+          "examples": 33
+        },
+        "no_patient_involved": {
+          "recall": 0.7436,
+          "examples": 39
+        },
+        "not_stated": {
+          "recall": 0.3571,
+          "examples": 14
+        }
+      },
+      "hard_cases_passed": 6,
+      "hard_cases_total": 30,
+      "hard_cases_failed": [
+        "hard-01",
+        "hard-02",
+        "hard-03",
+        "hard-04",
+        "hard-06",
+        "hard-07",
+        "hard-09",
+        "hard-10",
+        "hard-11",
+        "hard-12",
+        "hard-14",
+        "hard-15",
+        "hard-16",
+        "hard-17",
+        "hard-18",
+        "hard-19",
+        "hard-20",
+        "hard-21",
+        "hard-22",
+        "hard-23",
+        "hard-25",
+        "hard-27",
+        "hard-28",
+        "hard-30"
+      ]
+    },
+    "reference": {
+      "macro_f1": 0.572,
+      "micro_f1_without_other": 0.6368,
+      "model": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "prompt_version": "2",
+      "median_ms_per_report": 3848.0,
+      "outcome_recall": {
+        "death": {
+          "recall": 0.8,
+          "examples": 5
+        },
+        "injury": {
+          "recall": 0.7778,
+          "examples": 9
+        },
+        "no_harm": {
+          "recall": 0.8485,
+          "examples": 33
+        },
+        "no_patient_involved": {
+          "recall": 0.9231,
+          "examples": 39
+        },
+        "not_stated": {
+          "recall": 0.5,
+          "examples": 14
+        }
+      },
+      "hard_cases_passed": 14,
+      "hard_cases_total": 30,
+      "hard_cases_failed": [
+        "hard-02",
+        "hard-03",
+        "hard-04",
+        "hard-05",
+        "hard-06",
+        "hard-07",
+        "hard-11",
+        "hard-12",
+        "hard-14",
+        "hard-16",
+        "hard-21",
+        "hard-22",
+        "hard-24",
+        "hard-27",
+        "hard-29",
+        "hard-30"
+      ]
+    }
+  },
+  "always_most_common_code": {
+    "code": "Other",
+    "micro_f1": 0.1441
+  },
+  "examples_per_code": {
+    "Device Displays Incorrect Message": 18,
+    "Other": 16,
+    "Insufficient Flow or Under Infusion": 15,
+    "Device Sensing Problem": 12,
+    "Battery Problem": 7,
+    "Excess Flow or Over-Infusion": 7,
+    "Break": 7,
+    "No Display/Image": 6,
+    "Fluid/Blood Leak": 6,
+    "Failure to Calibrate": 4,
+    "Device Alarm System": 4,
+    "False Alarm": 4,
+    "Failure to Read Input Signal": 3,
+    "Premature Discharge of Battery": 2,
+    "Communication or Transmission Problem": 2,
+    "Physical Resistance/Sticking": 2,
+    "Electrical /Electronic Property Problem": 2,
+    "Display Difficult to Read": 2,
+    "Crack": 1,
+    "Display or Visual Feedback Problem": 1,
+    "Circuit Failure": 1
+  }
+}
