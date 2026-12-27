@@ -5,7 +5,7 @@ from pathlib import Path
 
 import httpx
 
-from fieldline import ingest, schema
+from fieldline import dataset, ingest, schema
 
 
 def check_site(folder: Path) -> int:
@@ -36,6 +36,8 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("folder", type=Path)
     fetch = commands.add_parser("ingest", help="download and clean FDA reports")
     fetch.add_argument("--out", type=Path, default=Path("data"))
+    build = commands.add_parser("dataset", help="group copies and split the clean reports")
+    build.add_argument("--out", type=Path, default=Path("data"))
     args = parser.parse_args(argv)
     try:
         if args.command == "ingest":
@@ -44,6 +46,9 @@ def main(argv: list[str] | None = None) -> int:
             summary = ingest.clean_all(args.out)
             print(f"Downloaded {stats.rows} rows in {stats.requests} requests")
             print(f"Kept {summary.kept}, rejected {dict(summary.rejected)}")
+            return 0
+        if args.command == "dataset":
+            print(f"Built {dict(dataset.run(args.out))}")
             return 0
         print(f"OK: {check_site(args.folder)} reports")
     except (OSError, ValueError, httpx.HTTPError) as error:

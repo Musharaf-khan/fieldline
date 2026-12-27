@@ -57,3 +57,39 @@ Length: median 243 characters, 95% under 1,167, longest 21,852. 29 exceed 4,000.
   Inoperable" and "Device Operates Differently Than Expected" never appear after 2018,
   so a split by date would test on codes that training used differently.
 - 813 reports have no useful code. They can't train the code classifier.
+
+## Splits (Task 3)
+
+Copies are collapsed to one report each, keeping the oldest and the number of copies.
+467 manufacturer spellings become a few dozen names. 24,333 reports become 16,488.
+
+| Split | Reports | Use |
+|---|---|---|
+| Train | 11,155 | Received before 2022 |
+| Golden | 200 | Final scoring, labelled by hand |
+| Tune | 50 | Prompt and threshold changes, labelled by hand |
+| Demo | 300 | Shown on the public site |
+| Spare | 4,783 | Fresh reports if the golden set is ever compromised |
+
+Everything except Train was received in 2022 or later.
+
+- **Copies:** same words in the same order, ignoring digits, at 80% or more
+  (5-word shingles). A group never spans two splits.
+- **Near-training check:** 490 later reports share at least 80% of their distinct words
+  with a training report. They stay in Spare and are never used for scoring or demo.
+  This makes the golden set a little harder than everyday reports.
+- **Unseen makers:** nearly every maker filed before 2022, so we keep Fresenius Kabi and
+  Zyno Medical out of training altogether. The golden set has 15 reports from unseen
+  makers, enough for a rough signal only.
+- **Balance:** 250 reports to label are spread over maker groups and codes. 50 of them are
+  injuries or deaths; without this rule only 6 were. The set does not reflect how
+  common anything is.
+- Reports over 4,000 characters are not used for labelling or demo.
+
+## Limits to remember
+
+- Every code except "Other" has 15 or fewer golden examples by FDA label, so scores for
+  single codes will be rough. "Other" has 86.
+- **FDA codes often reflect a later inspection, not the text.** In training data, only
+  about 6 in 10 reports coded "Corroded" or "Contamination" mention anything like it.
+  A model reading the text can't learn those reliably. Hand labels follow the text only.

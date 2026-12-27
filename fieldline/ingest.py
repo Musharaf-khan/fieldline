@@ -154,7 +154,7 @@ def clean(raw: dict) -> CleanReport | Rejected:
     except ValueError:
         return Rejected(id=key, reason="bad_date")
     texts = [t.get("text") or "" for t in raw.get("mdr_text") or [] if t.get("text_type_code") == DESCRIPTION]
-    narrative = " ".join(" ".join(texts).split())
+    narrative = " ".join(dict.fromkeys(" ".join(t.split()) for t in texts)).strip()
     if not narrative:
         return Rejected(id=key, reason="no_description")
     if len(narrative) < MIN_CHARS:

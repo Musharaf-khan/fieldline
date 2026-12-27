@@ -162,3 +162,8 @@ def test_clean_all_removes_duplicate_ids_and_counts(tmp_path):
 def test_clean_ignores_blank_codes():
     assert g.clean(raw(problems=[None, "", "Crack"])).fda_codes == ["Crack"]
     assert g.clean(raw(problems=[None])).fda_codes == []
+
+
+def test_clean_drops_a_repeated_description():
+    section = {"text_type_code": DESC, "text": LONG}
+    assert g.clean(raw(mdr_text=[section, section])).narrative == LONG
