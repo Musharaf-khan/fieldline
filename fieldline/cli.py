@@ -42,6 +42,10 @@ def main(argv: list[str] | None = None) -> int:
     pack = commands.add_parser("kaggle-pack", help="write the folder to upload to Kaggle")
     pack.add_argument("--data", type=Path, default=Path("data"))
     pack.add_argument("--out", type=Path, default=Path("build/kaggle"))
+    label = commands.add_parser("label", help="open the page for labelling reports by hand")
+    label.add_argument("--data", type=Path, default=Path("data"))
+    label.add_argument("--labels", type=Path, default=Path("golden/labels.jsonl"))
+    label.add_argument("--port", type=int, default=8000)
     args = parser.parse_args(argv)
     try:
         if args.command == "ingest":
@@ -58,6 +62,15 @@ def main(argv: list[str] | None = None) -> int:
             rows = [dataset.DatasetRow.model_validate_json(x) for x in (args.data / "dataset.jsonl").open()]
             count = extract.write_pack(rows, args.out)
             print(f"Packed {count} reports in {shutil.make_archive(str(args.out), 'zip', args.out)}")
+            return 0
+        if args.command == "label":
+            import uvicorn
+
+            from fieldline.api import create_app
+
+            app = create_app(args.data, args.labels)
+            print(f"Open http://127.0.0.1:{args.port}/label?set=practice  (Control+C stops it)", flush=True)
+            uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
             return 0
         print(f"OK: {check_site(args.folder)} reports")
     except (OSError, ValueError, httpx.HTTPError) as error:
