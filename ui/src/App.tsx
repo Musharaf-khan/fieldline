@@ -6,6 +6,7 @@ import { useHashRoute } from "./lib/router";
 import type { Config, Meta } from "./lib/types";
 import { ReportPage } from "./pages/ReportPage";
 import { ReportsPage } from "./pages/ReportsPage";
+import { ResultsPage } from "./pages/ResultsPage";
 import { TryPage } from "./pages/TryPage";
 
 export function App() {
@@ -66,6 +67,8 @@ export function App() {
     content = <ReportPage id={route.id} config={config} meta={meta} />;
   } else if (route.name === "try") {
     content = <TryPage config={config} />;
+  } else if (route.name === "results") {
+    content = <ResultsPage onSampleFlag={reportSample} />;
   } else {
     content = <ErrorState message="This page has not been built yet." />;
   }
