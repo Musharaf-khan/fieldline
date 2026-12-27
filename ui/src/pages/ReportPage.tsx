@@ -3,6 +3,7 @@ import { ExtractionView } from "../components/ExtractionView";
 import { ErrorState, LoadingState } from "../components/StateBox";
 import { loadReport, postCorrection } from "../lib/api";
 import { formatCodeOrSnake, formatStatus } from "../lib/format";
+import { getLastReportsHash } from "../lib/router";
 import {
   downloadCorrections,
   readSavedCorrections,
@@ -48,8 +49,8 @@ function initialFormValues(report: ReportDetail, existing: Correction | undefine
   return {
     codes:
       existing && existing.changes.problem_codes !== undefined
-        ? existing.changes.problem_codes
-        : baseCodes,
+        ? [...existing.changes.problem_codes]
+        : [...baseCodes],
     component:
       existing && existing.changes.component !== undefined
         ? existing.changes.component ?? ""
@@ -74,6 +75,9 @@ export function ReportPage({ id, config, meta }: ReportPageProps) {
   const [savedMap, setSavedMap] = useState<SavedCorrectionMap>(() =>
     config.mode === "static" ? readSavedCorrections() : {},
   );
+  const [localSaved, setLocalSaved] = useState<Correction | undefined>(undefined);
+  const [localStatus, setLocalStatus] = useState<ReviewStatus | null>(null);
+
   const [editing, setEditing] = useState(false);
   const [codes, setCodes] = useState<string[]>([]);
   const [component, setComponent] = useState("");
@@ -84,23 +88,29 @@ export function ReportPage({ id, config, meta }: ReportPageProps) {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: "ok" | "bad"; text: string } | null>(null);
 
+  const applyFormValues = useCallback((target: ReportDetail, existing: Correction | undefined) => {
+    const init = initialFormValues(target, existing);
+    setCodes(init.codes);
+    setComponent(init.component);
+    setOutcome(init.outcome);
+    setCause(init.cause);
+    setNote(init.note);
+  }, []);
+
   const fetchDetail = useCallback(
     (signal?: AbortSignal) => {
       setLoading(true);
       setError(null);
       setFeedback(null);
       setEditing(false);
+      setLocalSaved(undefined);
+      setLocalStatus(null);
       loadReport(id, signal)
         .then((data) => {
           setReport(data);
           const localMap = config.mode === "static" ? readSavedCorrections() : {};
           setSavedMap(localMap);
-          const init = initialFormValues(data, localMap[data.id]);
-          setCodes(init.codes);
-          setComponent(init.component);
-          setOutcome(init.outcome);
-          setCause(init.cause);
-          setNote(init.note);
+          applyFormValues(data, localMap[data.id]);
           setLoading(false);
         })
         .catch((err: unknown) => {
@@ -109,7 +119,7 @@ export function ReportPage({ id, config, meta }: ReportPageProps) {
           setLoading(false);
         });
     },
-    [id, config.mode],
+    [id, config.mode, applyFormValues],
   );
 
   useEffect(() => {
@@ -126,12 +136,45 @@ export function ReportPage({ id, config, meta }: ReportPageProps) {
     return <ErrorState message={error ?? "Report not found."} onRetry={() => fetchDetail()} />;
   }
 
-  const savedCorrection = config.mode === "static" ? savedMap[report.id] : undefined;
-  const effectiveStatus: ReviewStatus = savedCorrection
-    ? savedCorrection.action === "approve"
-      ? "approved"
-      : "corrected"
-    : report.review_status;
+  const savedCorrection = config.mode === "static" ? savedMap[report.id] : localSaved;
+  const effectiveStatus: ReviewStatus =
+    config.mode === "static"
+      ? savedCorrection
+        ? savedCorrection.action === "approve"
+          ? "approved"
+          : "corrected"
+        : report.review_status
+      : localStatus ?? report.review_status;
+
+  function hasUnsavedEdits(): boolean {
+    if (!report) return false;
+    const saved = initialFormValues(report, savedCorrection);
+    return (
+      !sameStringList(codes, saved.codes) ||
+      component !== saved.component ||
+      outcome !== saved.outcome ||
+      cause.trim() !== saved.cause.trim() ||
+      note.trim() !== saved.note.trim()
+    );
+  }
+
+  function closeAndDiscard() {
+    if (!report) return;
+    applyFormValues(report, savedCorrection);
+    setEditing(false);
+    setFeedback(null);
+  }
+
+  function openOrCloseForm() {
+    if (editing) {
+      closeAndDiscard();
+      return;
+    }
+    if (!report) return;
+    applyFormValues(report, savedCorrection);
+    setFeedback(null);
+    setEditing(true);
+  }
 
   function toggleCode(code: string) {
     setCodes((prev) =>
@@ -141,9 +184,27 @@ export function ReportPage({ id, config, meta }: ReportPageProps) {
 
   async function submitAction(action: "approve" | "correct") {
     if (!report) return;
+
+    if (action === "approve") {
+      if (report.extraction === null) {
+        return;
+      }
+      const hasSavedCorrection = savedCorrection?.action === "correct";
+      const hasPendingEdits = editing && hasUnsavedEdits();
+      if (hasSavedCorrection || hasPendingEdits) {
+        const message = hasSavedCorrection
+          ? "Replace the saved correction with an approval?"
+          : "Discard your unsaved edits and approve this extraction?";
+        if (!window.confirm(message)) {
+          return;
+        }
+      }
+    }
+
     setSubmitting(true);
     setFeedback(null);
 
+    const trimmedNote = note.trim();
     const changes: CorrectionChanges = {};
     if (action === "correct") {
       const baseCodes = report.extraction
@@ -168,29 +229,50 @@ export function ReportPage({ id, config, meta }: ReportPageProps) {
       if (nextCause !== baseCause) {
         changes.cause = nextCause;
       }
+
+      if (Object.keys(changes).length === 0 && trimmedNote === "") {
+        setFeedback({
+          kind: "bad",
+          text: "Nothing was changed. Edit a field or add a note before saving.",
+        });
+        setSubmitting(false);
+        return;
+      }
     }
 
     const payload: Correction = {
       report_id: report.id,
       action,
       changes,
-      note: action === "approve" ? note.trim() : note.trim(),
+      note: action === "approve" ? "" : trimmedNote,
     };
 
     if (config.mode === "static") {
-      const nextMap = saveLocalCorrection(payload);
-      setSavedMap(nextMap);
-      setEditing(false);
-      setSubmitting(false);
-      setFeedback({
-        kind: "ok",
-        text: "Saved in this browser only.",
-      });
+      try {
+        const nextMap = saveLocalCorrection(payload);
+        setSavedMap(nextMap);
+        applyFormValues(report, payload);
+        setEditing(false);
+        setFeedback({
+          kind: "ok",
+          text: "Saved in this browser only.",
+        });
+      } catch {
+        setFeedback({
+          kind: "bad",
+          text: "Could not be saved in this browser. Your edits are still here.",
+        });
+      } finally {
+        setSubmitting(false);
+      }
       return;
     }
 
     try {
       await postCorrection(payload);
+      setLocalSaved(payload);
+      setLocalStatus(action === "approve" ? "approved" : "corrected");
+      applyFormValues(report, payload);
       setEditing(false);
       setFeedback({
         kind: "ok",
@@ -211,15 +293,17 @@ export function ReportPage({ id, config, meta }: ReportPageProps) {
 
   const allCodes = meta?.code_list ?? [];
   const allComponents = meta?.components ?? [];
-  const allOutcomes = meta?.outcomes ?? ["death", "injury", "no_harm", "no_patient_involved", "not_stated"];
+  const allOutcomes =
+    meta?.outcomes ?? ["death", "injury", "no_harm", "no_patient_involved", "not_stated"];
   const savedCount = Object.keys(savedMap).length;
+  const backHref = getLastReportsHash();
 
   return (
     <div className="stack-md">
       <div className="page-header">
         <div>
           <p className="small" style={{ margin: "0 0 4px 0" }}>
-            <a href="#/">Back to Reports</a>
+            <a href={backHref}>Back to Reports</a>
           </p>
           <h1 className="page-title">
             Report {report.id} — {report.brand}
@@ -265,7 +349,7 @@ export function ReportPage({ id, config, meta }: ReportPageProps) {
             Review this extraction
           </h2>
 
-          {savedCorrection && (
+          {config.mode === "static" && savedCorrection && (
             <div className="notice notice-warn" style={{ marginBottom: 10 }}>
               <strong>Saved in this browser only.</strong>{" "}
               {savedCorrection.action === "approve" ? "Approved" : "Corrected"}
@@ -307,20 +391,22 @@ export function ReportPage({ id, config, meta }: ReportPageProps) {
           )}
 
           <div className="detail-actions">
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={submitting}
-              onClick={() => void submitAction("approve")}
-            >
-              Approve
-            </button>
+            {report.extraction !== null && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={submitting}
+                onClick={() => void submitAction("approve")}
+              >
+                Approve
+              </button>
+            )}
             <button
               type="button"
               className="btn"
               disabled={submitting}
               aria-expanded={editing}
-              onClick={() => setEditing((prev) => !prev)}
+              onClick={openOrCloseForm}
             >
               {editing ? "Close correction form" : "Correct"}
             </button>
@@ -427,7 +513,7 @@ export function ReportPage({ id, config, meta }: ReportPageProps) {
                   type="button"
                   className="btn"
                   disabled={submitting}
-                  onClick={() => setEditing(false)}
+                  onClick={closeAndDiscard}
                 >
                   Cancel
                 </button>

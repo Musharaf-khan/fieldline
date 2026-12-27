@@ -2,6 +2,28 @@ import type { Config, LiveResponse } from "./types";
 
 const LIVE_TIMEOUT_MS = 90_000;
 
+function raceWithSignal<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) {
+    return Promise.reject(signal.reason ?? new Error("aborted"));
+  }
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => {
+      reject(signal.reason ?? new Error("aborted"));
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(value);
+      },
+      (err) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(err);
+      },
+    );
+  });
+}
+
 export async function runLiveExtraction(
   config: Config,
   text: string,
@@ -35,9 +57,12 @@ export async function runLiveExtraction(
     }
 
     if (config.live.kind === "gradio") {
-      const { Client } = await import("@gradio/client");
-      const client = await Client.connect(config.live.url);
-      const result = await client.predict("/extract", [text]);
+      const { Client } = await raceWithSignal(import("@gradio/client"), controller.signal);
+      const client = await raceWithSignal(Client.connect(config.live.url), controller.signal);
+      const result = await raceWithSignal(
+        client.predict("/extract", [text]),
+        controller.signal,
+      );
       const payload = Array.isArray(result.data) ? result.data[0] : result.data;
       const parsed =
         typeof payload === "string" ? (JSON.parse(payload) as LiveResponse) : (payload as LiveResponse);

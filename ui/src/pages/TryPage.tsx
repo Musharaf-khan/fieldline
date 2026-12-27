@@ -22,7 +22,9 @@ export function TryPage({ config }: TryPageProps) {
 
   useEffect(() => {
     return () => {
-      abortRef.current?.abort();
+      const active = abortRef.current;
+      abortRef.current = null;
+      active?.abort();
       if (timerRef.current !== null) window.clearInterval(timerRef.current);
     };
   }, []);
@@ -63,9 +65,11 @@ export function TryPage({ config }: TryPageProps) {
 
     try {
       const response = await runLiveExtraction(config, text, controller.signal);
-      setResult(response);
+      if (abortRef.current === controller) {
+        setResult(response);
+      }
     } catch {
-      if (!controller.signal.aborted || controller.signal.reason instanceof Error) {
+      if (abortRef.current === controller) {
         setFailed(true);
       }
     } finally {
@@ -73,7 +77,9 @@ export function TryPage({ config }: TryPageProps) {
         window.clearInterval(timerRef.current);
         timerRef.current = null;
       }
-      setLoading(false);
+      if (abortRef.current === controller) {
+        setLoading(false);
+      }
     }
   }
 

@@ -8,6 +8,8 @@ export type Route =
   | { name: "board" }
   | { name: "not_found"; path: string };
 
+const LAST_REPORTS_HASH_KEY = "fieldline_last_reports_hash";
+
 export function parseHash(hash: string): Route {
   const stripped = hash.startsWith("#") ? hash.slice(1) : hash;
   const qIndex = stripped.indexOf("?");
@@ -20,7 +22,12 @@ export function parseHash(hash: string): Route {
     return { name: "reports", query };
   }
   if (path.startsWith("/reports/")) {
-    const id = decodeURIComponent(path.slice("/reports/".length));
+    let id: string;
+    try {
+      id = decodeURIComponent(path.slice("/reports/".length));
+    } catch {
+      return { name: "not_found", path };
+    }
     if (/^\d+$/.test(id)) {
       return { name: "report", id };
     }
@@ -36,6 +43,26 @@ export function parseHash(hash: string): Route {
     return { name: "board" };
   }
   return { name: "not_found", path };
+}
+
+export function saveLastReportsHash(hash: string): void {
+  try {
+    window.sessionStorage.setItem(LAST_REPORTS_HASH_KEY, hash);
+  } catch {
+    // Ignore storage failures for navigation convenience.
+  }
+}
+
+export function getLastReportsHash(): string {
+  try {
+    const saved = window.sessionStorage.getItem(LAST_REPORTS_HASH_KEY);
+    if (saved && saved.startsWith("#/")) {
+      return saved;
+    }
+  } catch {
+    // Ignore storage failures.
+  }
+  return "#/";
 }
 
 export function buildReportsHash(query: URLSearchParams): string {

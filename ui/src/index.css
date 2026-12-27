@@ -829,10 +829,28 @@ button:disabled {
 }
 
 .diff-scale {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  height: 16px;
   font-size: 11px;
   color: var(--text-muted);
+}
+
+.diff-scale-label {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.diff-scale-start {
+  left: 0;
+  transform: none;
+}
+
+.diff-scale-end {
+  right: 0;
+  left: auto;
+  transform: none;
 }
 
 .history-list {

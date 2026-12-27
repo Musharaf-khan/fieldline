@@ -151,10 +151,20 @@ export function BoardPage({ config, onSampleFlag }: BoardPageProps) {
                     />
                   </div>
                   <div className="diff-scale mono">
-                    <span>-12</span>
-                    <span>{formatPoints(task.required_low)} req</span>
-                    <span>0</span>
-                    <span>+8</span>
+                    <span className="diff-scale-label diff-scale-start">-12</span>
+                    <span
+                      className="diff-scale-label"
+                      style={{ left: `${reqPos}%` }}
+                    >
+                      {formatPoints(task.required_low)} req
+                    </span>
+                    <span
+                      className="diff-scale-label"
+                      style={{ left: `${zeroPos}%` }}
+                    >
+                      0
+                    </span>
+                    <span className="diff-scale-label diff-scale-end">+8</span>
                   </div>
                 </div>
               )}

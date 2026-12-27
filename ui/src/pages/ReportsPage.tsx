@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { EmptyState, ErrorState, LoadingState } from "../components/StateBox";
 import { loadReports } from "../lib/api";
 import { formatStatus } from "../lib/format";
-import { buildReportsHash, replaceHash } from "../lib/router";
+import { buildReportsHash, replaceHash, saveLastReportsHash } from "../lib/router";
 import { readSavedCorrections } from "../lib/storage";
 import type { Meta, ReportRow, ReviewStatus } from "../lib/types";
 
@@ -45,6 +45,10 @@ export function ReportsPage({ meta, query, isStatic }: ReportsPageProps) {
         setLoading(false);
       });
   }, []);
+
+  useEffect(() => {
+    saveLastReportsHash(buildReportsHash(query));
+  }, [query]);
 
   useEffect(() => {
     const controller = new AbortController();

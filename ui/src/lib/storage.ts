@@ -24,11 +24,7 @@ export function saveLocalCorrection(correction: Correction): SavedCorrectionMap 
     ...current,
     [correction.report_id]: correction,
   };
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // Storage quota or privacy mode; caller still keeps in-memory feedback.
-  }
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   return next;
 }
 
