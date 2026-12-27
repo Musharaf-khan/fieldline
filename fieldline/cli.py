@@ -3,7 +3,9 @@ import json
 import sys
 from pathlib import Path
 
-from fieldline import schema
+import httpx
+
+from fieldline import ingest, schema
 
 
 def check_site(folder: Path) -> int:
@@ -32,10 +34,19 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     check = commands.add_parser("check", help="validate a folder of site files")
     check.add_argument("folder", type=Path)
+    fetch = commands.add_parser("ingest", help="download and clean FDA reports")
+    fetch.add_argument("--out", type=Path, default=Path("data"))
     args = parser.parse_args(argv)
     try:
+        if args.command == "ingest":
+            with httpx.Client(timeout=60) as client:
+                stats = ingest.fetch_sample(args.out, client)
+            summary = ingest.clean_all(args.out)
+            print(f"Downloaded {stats.rows} rows in {stats.requests} requests")
+            print(f"Kept {summary.kept}, rejected {dict(summary.rejected)}")
+            return 0
         print(f"OK: {check_site(args.folder)} reports")
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, httpx.HTTPError) as error:
         print(f"Failed: {error}", file=sys.stderr)
         return 1
     return 0
