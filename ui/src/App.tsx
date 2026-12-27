@@ -4,6 +4,7 @@ import { ErrorState, LoadingState } from "./components/StateBox";
 import { loadConfig, loadMeta } from "./lib/api";
 import { useHashRoute } from "./lib/router";
 import type { Config, Meta } from "./lib/types";
+import { ReportPage } from "./pages/ReportPage";
 import { ReportsPage } from "./pages/ReportsPage";
 
 export function App() {
@@ -60,6 +61,8 @@ export function App() {
     content = (
       <ReportsPage meta={meta} query={route.query} isStatic={config.mode === "static"} />
     );
+  } else if (route.name === "report") {
+    content = <ReportPage id={route.id} config={config} meta={meta} />;
   } else {
     content = <ErrorState message="This page has not been built yet." />;
   }
