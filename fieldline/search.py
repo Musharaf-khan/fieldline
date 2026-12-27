@@ -63,6 +63,8 @@ class Models:
 
 
 def build_index(rows: list[DatasetRow], path: Path, models=None) -> None:
+    if not rows:
+        raise ValueError("There are no reports to index.")
     models = models or Models()
     vectors = models.passages([r.narrative for r in rows]).astype(np.float32)
     path.parent.mkdir(parents=True, exist_ok=True)

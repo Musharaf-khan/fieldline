@@ -160,3 +160,9 @@ def test_queries_file_is_usable():
     assert sum(q.get("fresh", False) for q in queries) == 10
     for q in queries:
         re.compile(q["relevant"] or "")
+
+
+def test_an_empty_index_is_refused(tmp_path):
+    with pytest.raises(ValueError, match="no reports"):
+        se.build_index([], tmp_path / "s.db", FakeModels())
+    assert not (tmp_path / "s.db").exists()
