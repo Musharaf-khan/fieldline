@@ -1,0 +1,129 @@
+"""Run one model over the reports on a Kaggle GPU. Safe to stop and start again.
+
+    python run_extract.py --model small --out /kaggle/working/small.jsonl
+"""
+
+import argparse
+import json
+import sys
+import time
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fieldline.extract import PROMPT_VERSION, build_messages, parse_output  # noqa: E402
+
+MAX_NEW_TOKENS = 700
+
+
+@dataclass(frozen=True)
+class Model:
+    name: str
+    revision: str
+    four_bit: bool
+    batch_size: int
+
+
+MODELS = {
+    "small": Model("Qwen/Qwen3-1.7B", "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e", False, 16),
+    "reference": Model("Qwen/Qwen3-8B", "b968826d9c46dd6066d109eabc6255188de91218", True, 8),
+}
+
+
+def finished_rows(out: Path, model: Model) -> list[dict]:
+    """Rows already done with this exact model and prompt. A half-written last line is dropped."""
+    rows = []
+    for line in out.read_text().splitlines() if out.exists() else []:
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if row.get("prompt_version") == PROMPT_VERSION and row.get("revision") == model.revision:
+            rows.append(row)
+    return rows
+
+
+def run(rows: list[dict], generate, out: Path, model_key: str, batch_size: int) -> None:
+    model = MODELS[model_key]
+    done = finished_rows(out, model)
+    partial = out.with_suffix(".part")
+    partial.write_text("".join(json.dumps(r) + "\n" for r in done))
+    partial.replace(out)
+    seen = {r["id"] for r in done}
+    todo = sorted((r for r in rows if r["id"] not in seen), key=lambda r: len(r["narrative"]))
+    print(f"{len(done)} already done, {len(todo)} to do", flush=True)
+    with out.open("a") as f:
+        for i in range(0, len(todo), batch_size):
+            batch = todo[i : i + batch_size]
+            start = time.perf_counter()
+            answers = generate([build_messages(r["narrative"]) for r in batch])
+            each = round((time.perf_counter() - start) * 1000 / len(batch))
+            for row, raw in zip(batch, answers, strict=True):
+                f.write(json.dumps({
+                    "id": row["id"], "model": model.name, "revision": model.revision,
+                    "prompt_version": PROMPT_VERSION, "raw": raw, "latency_ms": each,
+                }) + "\n")
+            f.flush()
+            print(f"{i + len(batch)}/{len(todo)}  {each} ms per report", flush=True)
+
+
+def load(model: Model):
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+
+    if not torch.cuda.is_available():
+        sys.exit("No GPU found. In Kaggle, set Accelerator to GPU T4 x2 and run again.")
+    tokenizer = AutoTokenizer.from_pretrained(model.name, revision=model.revision, padding_side="left")
+    options = {}
+    if model.four_bit:
+        options["quantization_config"] = BitsAndBytesConfig(
+            load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16
+        )
+    network = AutoModelForCausalLM.from_pretrained(
+        model.name, revision=model.revision, dtype=torch.float16, device_map={"": 0}, **options
+    ).eval()
+
+    def generate(batch: list[list[dict]]) -> list[str]:
+        texts = [
+            tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+            for m in batch
+        ]
+        inputs = tokenizer(texts, return_tensors="pt", padding=True).to(network.device)
+        with torch.inference_mode():
+            output = network.generate(
+                **inputs, max_new_tokens=MAX_NEW_TOKENS, do_sample=False,
+                temperature=None, top_p=None, top_k=None,
+            )
+        return tokenizer.batch_decode(output[:, inputs["input_ids"].shape[1] :], skip_special_tokens=True)
+
+    return generate
+
+
+def report(rows: list[dict], out: Path) -> None:
+    narratives = {r["id"]: r["narrative"] for r in rows}
+    results = [parse_output(r["raw"], narratives[r["id"]]) for r in map(json.loads, out.open()) if r["id"] in narratives]
+    offered = sum(r.quotes_total for r in results)
+    print(f"Answers: {len(results)}. Problems: {dict(Counter(r.error for r in results if r.error)) or 'none'}")
+    print(f"Quotes that match the report exactly: {sum(r.quotes_found for r in results)} of {offered}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", choices=MODELS, required=True)
+    parser.add_argument("--input", type=Path, default=Path(__file__).resolve().parent / "input.jsonl")
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--ids", help="comma-separated report ids; default is all")
+    parser.add_argument("--limit", type=int, help="only the first N reports, for a quick trial")
+    args = parser.parse_args()
+    rows = [json.loads(line) for line in args.input.open()]
+    if args.ids:
+        rows = [r for r in rows if r["id"] in set(args.ids.split(","))]
+    rows = rows[: args.limit]
+    model = MODELS[args.model]
+    run(rows, load(model), args.out, args.model, model.batch_size)
+    report(rows, args.out)
+
+
+if __name__ == "__main__":
+    main()

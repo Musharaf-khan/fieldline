@@ -1,11 +1,12 @@
 import argparse
 import json
+import shutil
 import sys
 from pathlib import Path
 
 import httpx
 
-from fieldline import dataset, ingest, schema
+from fieldline import dataset, extract, ingest, schema
 
 
 def check_site(folder: Path) -> int:
@@ -38,6 +39,9 @@ def main(argv: list[str] | None = None) -> int:
     fetch.add_argument("--out", type=Path, default=Path("data"))
     build = commands.add_parser("dataset", help="group copies and split the clean reports")
     build.add_argument("--out", type=Path, default=Path("data"))
+    pack = commands.add_parser("kaggle-pack", help="write the folder to upload to Kaggle")
+    pack.add_argument("--data", type=Path, default=Path("data"))
+    pack.add_argument("--out", type=Path, default=Path("build/kaggle"))
     args = parser.parse_args(argv)
     try:
         if args.command == "ingest":
@@ -49,6 +53,11 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "dataset":
             print(f"Built {dict(dataset.run(args.out))}")
+            return 0
+        if args.command == "kaggle-pack":
+            rows = [dataset.DatasetRow.model_validate_json(x) for x in (args.data / "dataset.jsonl").open()]
+            count = extract.write_pack(rows, args.out)
+            print(f"Packed {count} reports in {shutil.make_archive(str(args.out), 'zip', args.out)}")
             return 0
         print(f"OK: {check_site(args.folder)} reports")
     except (OSError, ValueError, httpx.HTTPError) as error:
