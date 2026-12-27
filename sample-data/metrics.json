@@ -1,0 +1,98 @@
+{
+  "sample": true,
+  "golden_count": 100,
+  "measured_at": null,
+  "systems": [
+    {
+      "id": "tfidf",
+      "name": "Simple classifier",
+      "kind": "baseline",
+      "scores": {
+        "problem_codes": {
+          "value": 0.5,
+          "low": 0.4,
+          "high": 0.6
+        },
+        "component": null,
+        "outcome": null,
+        "cause_stated": null,
+        "quote_exact": null,
+        "valid_output": null
+      }
+    },
+    {
+      "id": "small-untrained",
+      "name": "Small model, untrained",
+      "kind": "small",
+      "scores": {
+        "problem_codes": {
+          "value": 0.4,
+          "low": 0.3,
+          "high": 0.5
+        },
+        "component": {
+          "value": 0.4,
+          "low": 0.3,
+          "high": 0.5
+        },
+        "outcome": {
+          "value": 0.4,
+          "low": 0.3,
+          "high": 0.5
+        },
+        "cause_stated": {
+          "value": 0.4,
+          "low": 0.3,
+          "high": 0.5
+        },
+        "quote_exact": {
+          "value": 0.4,
+          "low": 0.3,
+          "high": 0.5
+        },
+        "valid_output": {
+          "value": 0.4,
+          "low": 0.3,
+          "high": 0.5
+        }
+      }
+    },
+    {
+      "id": "reference",
+      "name": "Larger reference model",
+      "kind": "reference",
+      "scores": {
+        "problem_codes": {
+          "value": 0.6,
+          "low": 0.5,
+          "high": 0.7
+        },
+        "component": {
+          "value": 0.6,
+          "low": 0.5,
+          "high": 0.7
+        },
+        "outcome": {
+          "value": 0.6,
+          "low": 0.5,
+          "high": 0.7
+        },
+        "cause_stated": {
+          "value": 0.6,
+          "low": 0.5,
+          "high": 0.7
+        },
+        "quote_exact": {
+          "value": 0.6,
+          "low": 0.5,
+          "high": 0.7
+        },
+        "valid_output": {
+          "value": 0.6,
+          "low": 0.5,
+          "high": 0.7
+        }
+      }
+    }
+  ]
+}

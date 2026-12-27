@@ -1,0 +1,19 @@
+{
+  "id": "18423574",
+  "date_received": "2024-01-02",
+  "manufacturer": "CAREFUSION SD",
+  "brand": "ALARIS SYSTEM",
+  "event_type": "malfunction",
+  "review_status": "pending",
+  "problem_codes": [],
+  "snippet": "IT WAS REPORTED THAT THE CUSTOMER REQUESTED FOR A REVIEW OF THE ALL-INFUSION DETAILS REPORT. UPON FURTHER FOLLOW UP CUSTOMER STATED EVENT WA",
+  "report_number": "2016493-2023-252438",
+  "narrative": "IT WAS REPORTED THAT THE CUSTOMER REQUESTED FOR A REVIEW OF THE ALL-INFUSION DETAILS REPORT. UPON FURTHER FOLLOW UP CUSTOMER STATED EVENT WAS USER HARM. NO FURTHER INFORMATION WAS PROVIDED. THERE WAS NO INFORMATION ON PATIENT INVOLVEMENT.",
+  "fda_problem_codes": [
+    "Inaccurate Delivery"
+  ],
+  "extraction": null,
+  "extraction_error": "invalid_output",
+  "model": "sample",
+  "similar": []
+}

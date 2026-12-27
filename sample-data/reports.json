@@ -1,0 +1,109 @@
+[
+  {
+    "id": "2393516",
+    "date_received": "2012-01-02",
+    "manufacturer": "BAXTER HEALTHCARE - SINGAPORE",
+    "brand": "COLLEAGUE",
+    "event_type": "malfunction",
+    "review_status": "approved",
+    "problem_codes": [
+      "Break"
+    ],
+    "snippet": "DURING PRODUCT EVALUATION BY A BAXTER SERVICE TECHNICIAN, A COLLEAGUE INFUSION PUMP WAS FOUND TO HAVE A DAMAGED POLE CLAMP ASSEMBLY. THIS CO"
+  },
+  {
+    "id": "2393569",
+    "date_received": "2012-01-02",
+    "manufacturer": "BAXTER HEALTHCARE - SINGAPORE",
+    "brand": "COLLEAGUE",
+    "event_type": "malfunction",
+    "review_status": "pending",
+    "problem_codes": [
+      "No Display/Image"
+    ],
+    "snippet": "DURING PRODUCT EVALUATION BY BAXTER PERSONNEL, A COLLEAGUE INFUSION PUMP WAS FOUND TO HAVE A BLANK MAIN DISPLAY AT POWER UP. THIS CONDITION "
+  },
+  {
+    "id": "5339989",
+    "date_received": "2016-01-04",
+    "manufacturer": "BAXTER HEALTHCARE CORPORATION",
+    "brand": "SPECTRUM INFUSION PUMP",
+    "event_type": "malfunction",
+    "review_status": "pending",
+    "problem_codes": [
+      "False Alarm"
+    ],
+    "snippet": "DURING REVIEW OF THE EVENT HISTORY LOG IT WAS DETERMINED THAT A REPEATING PATTERN OF AIR-IN-LINE ALARMS SUGGESTS THAT THE DEVICE WAS FALSELY"
+  },
+  {
+    "id": "5340352",
+    "date_received": "2016-01-04",
+    "manufacturer": "BAXTER HEALTHCARE CORPORATION",
+    "brand": "SPECTRUM INFUSION PUMP",
+    "event_type": "malfunction",
+    "review_status": "corrected",
+    "problem_codes": [
+      "Other"
+    ],
+    "snippet": "IT WAS REPORTED THAT A SPECTRUM PUMP HAD AN INOPERABLE POWER BUTTON, BUT WAS DISCOVERED TO HAVE AN INTERMITTENT POWER BUTTON DURING EVALUATI"
+  },
+  {
+    "id": "10000567",
+    "date_received": "2020-04-27",
+    "manufacturer": "BAXTER HEALTHCARE CORPORATION",
+    "brand": "SPECTRUM INFUSION PUMP",
+    "event_type": "malfunction",
+    "review_status": "pending",
+    "problem_codes": [
+      "Device Alarm System"
+    ],
+    "snippet": "IT WAS REPORTED THAT A SPECTRUM PUMP ALARMED SYSTEM ERROR 345 (THERMISTOR DISPARITY). THERE WAS NO KNOWN PATIENT INJURY OR MEDICAL INTERVENT"
+  },
+  {
+    "id": "10000617",
+    "date_received": "2020-04-27",
+    "manufacturer": "BAXTER HEALTHCARE CORPORATION",
+    "brand": "SPECTRUM INFUSION PUMP",
+    "event_type": "malfunction",
+    "review_status": "pending",
+    "problem_codes": [
+      "Insufficient Flow or Under Infusion",
+      "False Alarm"
+    ],
+    "snippet": "IT WAS REPORTED THAT A SPECTRUM PUMP UNDER INFUSED DURING VOLUME TEST (14.72,18.62), AND EXPERIENCED UPSTREAM OCCLUSION WHEN TESTING ON MULT"
+  },
+  {
+    "id": "10001074",
+    "date_received": "2020-04-27",
+    "manufacturer": "CAREFUSION",
+    "brand": "ALARIS PUMP MODULE",
+    "event_type": "malfunction",
+    "review_status": "approved",
+    "problem_codes": [
+      "False Alarm"
+    ],
+    "snippet": "IT WAS REPORTED THAT THE PUMP ALARMED AIR-IN-LINE. THE LINES WERE CONTINUOUSLY FLUSHED BUT THE ALARM CONTINUED. IT WAS NOT UNTIL THE TUBING "
+  },
+  {
+    "id": "18423574",
+    "date_received": "2024-01-02",
+    "manufacturer": "CAREFUSION SD",
+    "brand": "ALARIS SYSTEM",
+    "event_type": "malfunction",
+    "review_status": "pending",
+    "problem_codes": [],
+    "snippet": "IT WAS REPORTED THAT THE CUSTOMER REQUESTED FOR A REVIEW OF THE ALL-INFUSION DETAILS REPORT. UPON FURTHER FOLLOW UP CUSTOMER STATED EVENT WA"
+  },
+  {
+    "id": "18423578",
+    "date_received": "2024-01-02",
+    "manufacturer": "CAREFUSION SD",
+    "brand": "ALARIS SYSTEM",
+    "event_type": "malfunction",
+    "review_status": "pending",
+    "problem_codes": [
+      "Other"
+    ],
+    "snippet": "IT WAS REPORTED THAT THE PUMP DID NOT ALARM FOR AIR-IN-LINE DURING INFUSION OF BELATACEPT. PER REPORT, ABOUT 1.5 FEET OF AIR \"RAN DOWN THE T"
+  }
+]

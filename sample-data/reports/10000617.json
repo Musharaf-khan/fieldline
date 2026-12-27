@@ -1,0 +1,59 @@
+{
+  "id": "10000617",
+  "date_received": "2020-04-27",
+  "manufacturer": "BAXTER HEALTHCARE CORPORATION",
+  "brand": "SPECTRUM INFUSION PUMP",
+  "event_type": "malfunction",
+  "review_status": "pending",
+  "problem_codes": [
+    "Insufficient Flow or Under Infusion",
+    "False Alarm"
+  ],
+  "snippet": "IT WAS REPORTED THAT A SPECTRUM PUMP UNDER INFUSED DURING VOLUME TEST (14.72,18.62), AND EXPERIENCED UPSTREAM OCCLUSION WHEN TESTING ON MULT",
+  "report_number": "1314492-2020-01393",
+  "narrative": "IT WAS REPORTED THAT A SPECTRUM PUMP UNDER INFUSED DURING VOLUME TEST (14.72,18.62), AND EXPERIENCED UPSTREAM OCCLUSION WHEN TESTING ON MULTIPLE SETS. THERE WAS NO KNOWN PATIENT INJURY OR MEDICAL INTERVENTION ASSOCIATED WITH THIS EVENT. NO ADDITIONAL INFORMATION IS AVAILABLE.",
+  "fda_problem_codes": [
+    "False Alarm",
+    "Insufficient Flow or Under Infusion"
+  ],
+  "extraction": {
+    "problem_codes": [
+      {
+        "code": "Insufficient Flow or Under Infusion",
+        "quote": {
+          "text": "UNDER INFUSED DURING VOLUME TEST",
+          "start": 37,
+          "end": 69
+        }
+      },
+      {
+        "code": "False Alarm",
+        "quote": {
+          "text": "EXPERIENCED UPSTREAM OCCLUSION WHEN TESTING ON MULTIPLE SETS",
+          "start": 89,
+          "end": 149
+        }
+      }
+    ],
+    "component": {
+      "value": null,
+      "quote": null
+    },
+    "outcome": {
+      "value": "no_harm",
+      "quote": {
+        "text": "THERE WAS NO KNOWN PATIENT INJURY",
+        "start": 151,
+        "end": 184
+      }
+    },
+    "cause": {
+      "value": null,
+      "quote": null
+    },
+    "summary": "The pump under-infused in a volume test and showed upstream occlusion on several sets."
+  },
+  "extraction_error": null,
+  "model": "sample",
+  "similar": []
+}

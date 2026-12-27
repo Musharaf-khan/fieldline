@@ -1,0 +1,58 @@
+{
+  "id": "2393516",
+  "date_received": "2012-01-02",
+  "manufacturer": "BAXTER HEALTHCARE - SINGAPORE",
+  "brand": "COLLEAGUE",
+  "event_type": "malfunction",
+  "review_status": "approved",
+  "problem_codes": [
+    "Break"
+  ],
+  "snippet": "DURING PRODUCT EVALUATION BY A BAXTER SERVICE TECHNICIAN, A COLLEAGUE INFUSION PUMP WAS FOUND TO HAVE A DAMAGED POLE CLAMP ASSEMBLY. THIS CO",
+  "report_number": "6000001-2011-43043",
+  "narrative": "DURING PRODUCT EVALUATION BY A BAXTER SERVICE TECHNICIAN, A COLLEAGUE INFUSION PUMP WAS FOUND TO HAVE A DAMAGED POLE CLAMP ASSEMBLY. THIS CONDITION HAD THE POTENTIAL TO INTERRUPT DELIVERY. THIS WAS NOT REPORTED BY THE CUSTOMER. THERE WAS NO PATIENT INVOLVEMENT; THEREFORE, NO PATIENT INJURY, MEDICAL INTERVENTION, OR ADVERSE REACTION IS ASSOCIATED WITH THIS EVENT. THIS INVOLVED AN UNREMEDIATED INFUSION PUMP WITH USER INTERFACE MODULE MASTER SOFTWARE VERSION 5.04.00. NO ADDITIONAL INFORMATION IS AVAILABLE.",
+  "fda_problem_codes": [
+    "Break"
+  ],
+  "extraction": {
+    "problem_codes": [
+      {
+        "code": "Break",
+        "quote": {
+          "text": "DAMAGED POLE CLAMP ASSEMBLY",
+          "start": 104,
+          "end": 131
+        }
+      }
+    ],
+    "component": {
+      "value": "pole_clamp",
+      "quote": {
+        "text": "DAMAGED POLE CLAMP ASSEMBLY",
+        "start": 104,
+        "end": 131
+      }
+    },
+    "outcome": {
+      "value": "no_patient_involved",
+      "quote": {
+        "text": "THERE WAS NO PATIENT INVOLVEMENT",
+        "start": 228,
+        "end": 260
+      }
+    },
+    "cause": {
+      "value": null,
+      "quote": null
+    },
+    "summary": "A technician found a damaged pole clamp during evaluation."
+  },
+  "extraction_error": null,
+  "model": "sample",
+  "similar": [
+    {
+      "id": "2393569",
+      "score": 0.8
+    }
+  ]
+}

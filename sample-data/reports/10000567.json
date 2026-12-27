@@ -1,0 +1,53 @@
+{
+  "id": "10000567",
+  "date_received": "2020-04-27",
+  "manufacturer": "BAXTER HEALTHCARE CORPORATION",
+  "brand": "SPECTRUM INFUSION PUMP",
+  "event_type": "malfunction",
+  "review_status": "pending",
+  "problem_codes": [
+    "Device Alarm System"
+  ],
+  "snippet": "IT WAS REPORTED THAT A SPECTRUM PUMP ALARMED SYSTEM ERROR 345 (THERMISTOR DISPARITY). THERE WAS NO KNOWN PATIENT INJURY OR MEDICAL INTERVENT",
+  "report_number": "1314492-2020-01391",
+  "narrative": "IT WAS REPORTED THAT A SPECTRUM PUMP ALARMED SYSTEM ERROR 345 (THERMISTOR DISPARITY). THERE WAS NO KNOWN PATIENT INJURY OR MEDICAL INTERVENTION ASSOCIATED WITH THIS EVENT. NO ADDITIONAL INFORMATION IS AVAILABLE.",
+  "fda_problem_codes": [
+    "Device Alarm System"
+  ],
+  "extraction": {
+    "problem_codes": [
+      {
+        "code": "Device Alarm System",
+        "quote": {
+          "text": "ALARMED SYSTEM ERROR 345",
+          "start": 37,
+          "end": 61
+        }
+      }
+    ],
+    "component": {
+      "value": "sensor",
+      "quote": {
+        "text": "THERMISTOR DISPARITY",
+        "start": 63,
+        "end": 83
+      }
+    },
+    "outcome": {
+      "value": "no_harm",
+      "quote": {
+        "text": "THERE WAS NO KNOWN PATIENT INJURY",
+        "start": 86,
+        "end": 119
+      }
+    },
+    "cause": {
+      "value": null,
+      "quote": null
+    },
+    "summary": "The pump raised system error 345, a thermistor disparity."
+  },
+  "extraction_error": null,
+  "model": "sample",
+  "similar": []
+}

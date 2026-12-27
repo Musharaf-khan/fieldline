@@ -1,0 +1,11 @@
+{
+  "mode": "static",
+  "features": {
+    "board": true,
+    "live": false
+  },
+  "live": {
+    "kind": "none",
+    "url": null
+  }
+}

@@ -1,0 +1,9 @@
+data/
+.venv/
+.DS_Store
+node_modules/
+dist/
+__pycache__/
+*.egg-info/
+.superpowers/
+.env

@@ -1,0 +1,63 @@
+{
+  "id": "18423578",
+  "date_received": "2024-01-02",
+  "manufacturer": "CAREFUSION SD",
+  "brand": "ALARIS SYSTEM",
+  "event_type": "malfunction",
+  "review_status": "pending",
+  "problem_codes": [
+    "Other"
+  ],
+  "snippet": "IT WAS REPORTED THAT THE PUMP DID NOT ALARM FOR AIR-IN-LINE DURING INFUSION OF BELATACEPT. PER REPORT, ABOUT 1.5 FEET OF AIR \"RAN DOWN THE T",
+  "report_number": "2016493-2023-252437",
+  "narrative": "IT WAS REPORTED THAT THE PUMP DID NOT ALARM FOR AIR-IN-LINE DURING INFUSION OF BELATACEPT. PER REPORT, ABOUT 1.5 FEET OF AIR \"RAN DOWN THE TUBING PAST\" THE PUMP MODULE. THE ISSUE WAS RECOGNIZED BY THE USER BEFORE ANY AIR REACHED THE PATIENT. BELATACEPT (450MG/100ML) WAS PROGRAMMED AS A PRIMARY INFUSION TO RUN AT 200ML/HR. AND STARTED AT 1550 ON 16 NOVEMBER 2023. THE INFUSION WAS STOPPED AT 1620. THERE WAS PATIENT INVOLVEMENT BUT NO HARM.",
+  "fda_problem_codes": [
+    "Use of Device Problem",
+    "No Audible Prompt/Feedback"
+  ],
+  "extraction": {
+    "problem_codes": [
+      {
+        "code": "Other",
+        "quote": {
+          "text": "THE PUMP DID NOT ALARM FOR AIR-IN-LINE",
+          "start": 21,
+          "end": 59
+        }
+      }
+    ],
+    "component": {
+      "value": "alarm",
+      "quote": {
+        "text": "THE PUMP DID NOT ALARM FOR AIR-IN-LINE",
+        "start": 21,
+        "end": 59
+      }
+    },
+    "outcome": {
+      "value": "no_harm",
+      "quote": {
+        "text": "THERE WAS PATIENT INVOLVEMENT BUT NO HARM",
+        "start": 399,
+        "end": 440
+      }
+    },
+    "cause": {
+      "value": null,
+      "quote": null
+    },
+    "summary": "The pump did not alarm when air entered the line; staff noticed before it reached the patient."
+  },
+  "extraction_error": null,
+  "model": "sample",
+  "similar": [
+    {
+      "id": "5339989",
+      "score": 0.8
+    },
+    {
+      "id": "10001074",
+      "score": 0.8
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "10001074",
+  "date_received": "2020-04-27",
+  "manufacturer": "CAREFUSION",
+  "brand": "ALARIS PUMP MODULE",
+  "event_type": "malfunction",
+  "review_status": "approved",
+  "problem_codes": [
+    "False Alarm"
+  ],
+  "snippet": "IT WAS REPORTED THAT THE PUMP ALARMED AIR-IN-LINE. THE LINES WERE CONTINUOUSLY FLUSHED BUT THE ALARM CONTINUED. IT WAS NOT UNTIL THE TUBING ",
+  "report_number": "2016493-2020-00593",
+  "narrative": "IT WAS REPORTED THAT THE PUMP ALARMED AIR-IN-LINE. THE LINES WERE CONTINUOUSLY FLUSHED BUT THE ALARM CONTINUED. IT WAS NOT UNTIL THE TUBING SET WAS SWAPPED OUT THAT THE ALARM STOPPED. IT WAS LATER REPORTED THE BIOMED FOUND AN ISSUE WITH THE PUMP SENSORS AND DOES NOT BELIEVE THE ALARMS ARE CAUSED BY THE TUBING SETS. ALTHOUGH REQUESTED, NO ADDITIONAL INFORMATION WAS PROVIDED.",
+  "fda_problem_codes": [
+    "False Alarm"
+  ],
+  "extraction": {
+    "problem_codes": [
+      {
+        "code": "False Alarm",
+        "quote": {
+          "text": "PUMP ALARMED AIR-IN-LINE",
+          "start": 25,
+          "end": 49
+        }
+      }
+    ],
+    "component": {
+      "value": "sensor",
+      "quote": {
+        "text": "ISSUE WITH THE PUMP SENSORS",
+        "start": 226,
+        "end": 253
+      }
+    },
+    "outcome": {
+      "value": "not_stated",
+      "quote": null
+    },
+    "cause": {
+      "value": "Pump sensor issue",
+      "quote": {
+        "text": "THE BIOMED FOUND AN ISSUE WITH THE PUMP SENSORS",
+        "start": 206,
+        "end": 253
+      }
+    },
+    "summary": "Air-in-line alarms continued after flushing; a sensor issue was later found."
+  },
+  "extraction_error": null,
+  "model": "sample",
+  "similar": [
+    {
+      "id": "5339989",
+      "score": 0.8
+    },
+    {
+      "id": "18423578",
+      "score": 0.8
+    }
+  ]
+}

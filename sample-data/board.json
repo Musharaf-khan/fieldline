@@ -1,0 +1,82 @@
+{
+  "sample": true,
+  "tasks": [
+    {
+      "id": "outcome",
+      "name": "Patient outcome",
+      "status": "promoted",
+      "candidate": "Small model",
+      "reference": "Reference model",
+      "golden_count": 200,
+      "difference": {
+        "value": 0.01,
+        "low": -0.03
+      },
+      "required_low": -0.05,
+      "valid_rate": 0.99,
+      "history": [
+        {
+          "at": "2027-01-10",
+          "from": "shadowing",
+          "to": "promoted",
+          "reason": "Met the bar; approved by a person"
+        }
+      ]
+    },
+    {
+      "id": "problem_codes",
+      "name": "Problem codes",
+      "status": "shadowing",
+      "candidate": "Small model",
+      "reference": "Reference model",
+      "golden_count": 200,
+      "difference": {
+        "value": -0.04,
+        "low": -0.09
+      },
+      "required_low": -0.05,
+      "valid_rate": 0.99,
+      "history": []
+    },
+    {
+      "id": "component",
+      "name": "Component",
+      "status": "demoted",
+      "candidate": "Small model",
+      "reference": "Reference model",
+      "golden_count": 200,
+      "difference": {
+        "value": -0.02,
+        "low": -0.045
+      },
+      "required_low": -0.05,
+      "valid_rate": 0.99,
+      "history": [
+        {
+          "at": "2027-01-10",
+          "from": "shadowing",
+          "to": "promoted",
+          "reason": "Met the bar; approved by a person"
+        },
+        {
+          "at": "2027-01-14",
+          "from": "promoted",
+          "to": "demoted",
+          "reason": "7 of the latest 100 outputs were invalid"
+        }
+      ]
+    },
+    {
+      "id": "cause",
+      "name": "Cause",
+      "status": "shadowing",
+      "candidate": "Small model",
+      "reference": "Reference model",
+      "golden_count": 200,
+      "difference": null,
+      "required_low": -0.05,
+      "valid_rate": null,
+      "history": []
+    }
+  ]
+}
