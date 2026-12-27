@@ -1,0 +1,40 @@
+{"query": "system error 345", "relevant": "\\b345\\b"}
+{"query": "system error 322", "relevant": "\\b322\\b"}
+{"query": "screen went dark and nothing was visible", "relevant": "(display|screen|lcd)[^.]{0,50}\\b(blank|black|dark|no display)|(blank|black|dark) (display|screen|lcd)"}
+{"query": "buttons do not respond when pressed", "relevant": "(key|button|keypad)[^.]{0,50}(not respond|unresponsive|non-?responsive|not work|inoperative|not function|inoperable)"}
+{"query": "dies quickly when unplugged from the wall", "relevant": "batter[^.]{0,60}(deplet|drain|not hold|short|low|not last|premature|run ?time)"}
+{"query": "medicine went in much faster than programmed", "relevant": "over-? ?infus|infused (too )?(fast|quick)|faster than|over-? ?deliver"}
+{"query": "patient received less drug than ordered", "relevant": "under-? ?infus|under-? ?deliver|slower than|infused (too )?slow"}
+{"query": "liquid dripping out of the tubing", "relevant": "(tubing|line|set)[^.]{0,40}leak|leak[^.]{0,40}(tubing|line|set)\\b"}
+{"query": "alarm says there is air but no bubbles seen", "relevant": "air[- ]in[- ]line"}
+{"query": "alarm says the line is blocked but it is not", "relevant": "(false|erroneous|nuisance|no (visible )?occlusion|unexplained)[^.]{0,60}occlu|occlu[^.]{0,60}(false|erroneous|no (visible )?occlusion)"}
+{"query": "the door will not close properly", "relevant": "(door|latch)[^.]{0,50}(not (close|latch|shut|lock)|would ?n.t (close|latch)|unable to close|difficult[^.]{0,10}clos)"}
+{"query": "case split after being dropped", "relevant": "drop[^.]{0,80}(crack|broke|damage)|(crack|broke|damage)[^.]{0,80}drop"}
+{"query": "smoke or burning smell from the device", "relevant": "smok|burn(ing|t) (smell|odor)|smell[^.]{0,20}burn|spark"}
+{"query": "no sound when it should be alerting staff", "relevant": "(speaker|audio|audible|alarm)[^.]{0,50}(no sound|not sound|not audible|silent|no audio|did not alarm|fail)"}
+{"query": "rust on metal contacts", "relevant": "corro|\\brust"}
+{"query": "lost wireless connection to the hospital network", "relevant": "(wireless|wi-?fi|network|communicat)[^.]{0,50}(lost|loss|fail|not connect|unable|error|disconnect)"}
+{"query": "missing lines on the numbers so the dose is hard to read", "relevant": "missing (segment|line|pixel)|segment[^.]{0,30}(missing|out)|(dim|faded)[^.]{0,20}(display|screen|lcd)|(display|screen|lcd)[^.]{0,30}(dim|fade|illegible)"}
+{"query": "shuts itself off in the middle of an infusion", "relevant": "shut(s|ting)? (itself )?(off|down)|powered? (itself )?(off|down)|turned (itself )?off|lost power"}
+{"query": "dried fluid found inside the unit", "relevant": "(fluid|contamina|residue|dried)[^.]{0,50}(inside|ingress|intrusion|intern)|(fluid|liquid) (ingress|intrusion)|dried (fluid|blood|solution)"}
+{"query": "pressure sensor could not be calibrated", "relevant": "calibrat[^.]{0,60}(fail|not|unable|out of)|(fail|unable|not|out of)[^.]{0,40}calibrat"}
+{"query": "worn or damaged electrical plug", "relevant": "(power|ac|electrical|line) (cord|cable|plug)[^.]{0,60}(damage|fray|bent|broke|worn|cut|expos|crack)|(damage|fray|bent|broke|worn)[^.]{0,30}(power|ac|electrical|line) (cord|cable|plug)"}
+{"query": "software crashed and restarted by itself", "relevant": "re-?boot|re-?start(ed|s|ing) (itself|by itself|on its own)|software (error|fail|crash|fault)"}
+{"query": "best recipe for banana bread", "relevant": null}
+{"query": "my car engine will not start in winter", "relevant": null}
+{"query": "cheap flights to barcelona", "relevant": null}
+{"query": "pacemaker lead fractured in the heart", "relevant": null}
+{"query": "knee implant became loose", "relevant": null}
+{"query": "contact lens irritated the eye", "relevant": null}
+{"query": "who won the football match last night", "relevant": null}
+{"query": "asdkj qwoeiu zmxnb", "relevant": null}
+{"query": "syringe plunger holder snapped off", "relevant": "plunger[^.]{0,60}(broke|snap|crack|damage|detach)|(broke|snap|crack|damage)[^.]{0,40}plunger", "fresh": true}
+{"query": "clock shows the wrong time", "relevant": "(time|clock|date)[^.]{0,40}(incorrect|wrong|reset|inaccurate)|(incorrect|wrong)[^.]{0,20}(time|clock|date)\\b", "fresh": true}
+{"query": "motor is making a grinding noise", "relevant": "(nois|grinding)[^.]{0,60}|motor[^.]{0,40}(nois|grind)", "fresh": true}
+{"query": "touchscreen reacts to the wrong spot", "relevant": "touch ?-?(screen|panel)", "fresh": true}
+{"query": "unit will not switch on", "relevant": "(not|n't|unable to|fail(s|ed|ure)? to) (power|turn|switch) ?(on|up)|no power", "fresh": true}
+{"query": "how to water tomato plants", "relevant": null, "fresh": true}
+{"query": "hearing aid whistles loudly", "relevant": null, "fresh": true}
+{"query": "dental crown fell out", "relevant": null, "fresh": true}
+{"query": "train was delayed by snow", "relevant": null, "fresh": true}
+{"query": "coffee maker leaves grounds in the cup", "relevant": null, "fresh": true}

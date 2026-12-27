@@ -48,6 +48,9 @@ def main(argv: list[str] | None = None) -> int:
     label.add_argument("--port", type=int, default=8000)
     score = commands.add_parser("evaluate", help="score every system against the hand labels")
     score.add_argument("--practice", action="store_true", help="score the practice reports and save nothing")
+    score.add_argument("--search", action="store_true", help="score the search instead, and save it")
+    find = commands.add_parser("index", help="build the search index")
+    find.add_argument("--data", type=Path, default=Path("data"))
     args = parser.parse_args(argv)
     try:
         if args.command == "ingest":
@@ -73,6 +76,21 @@ def main(argv: list[str] | None = None) -> int:
             app = create_app(args.data, args.labels)
             print(f"Open http://127.0.0.1:{args.port}/label?set=practice  (Control+C stops it)", flush=True)
             uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
+            return 0
+        if args.command == "index" or (args.command == "evaluate" and args.search):
+            from fieldline import search
+
+            folder = args.data if args.command == "index" else Path("data")
+            rows = [dataset.DatasetRow.model_validate_json(x) for x in (folder / "dataset.jsonl").open()]
+            rows = [r for r in rows if r.split in ("demo", "spare")]  # never the reports used for scoring
+            if args.command == "index":
+                search.build_index(rows, folder / "search.db")
+                print(f"Indexed {len(rows)} reports")
+                return 0
+            result = search.evaluate_search(search.Index(folder / "search.db"), rows, search.load_queries())
+            Path("results").mkdir(exist_ok=True)
+            Path("results/search.json").write_text(json.dumps(result, indent=2) + "\n")
+            print(json.dumps(result, indent=2))
             return 0
         if args.command == "evaluate":
             from fieldline import evaluate

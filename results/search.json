@@ -1,0 +1,24 @@
+{
+  "reports": 5083,
+  "searches": 27,
+  "recall_at_5": {
+    "keyword": 0.378,
+    "meaning": 0.407,
+    "combined": 0.452,
+    "reranked": 0.543
+  },
+  "tuning": {
+    "real_answered": "22 of 22",
+    "off_topic_rejected": "7 of 8"
+  },
+  "fresh": {
+    "real_answered": "5 of 5",
+    "off_topic_rejected": "4 of 5"
+  },
+  "similar": {
+    "share_a_code": 0.763,
+    "by_chance": 0.197,
+    "reports_with_no_match": 17,
+    "reports_tried": 400
+  }
+}
