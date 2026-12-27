@@ -189,7 +189,9 @@ export function ReportPage({ id, config, meta }: ReportPageProps) {
       if (report.extraction === null) {
         return;
       }
-      const hasSavedCorrection = savedCorrection?.action === "correct";
+      const hasSavedCorrection =
+        savedCorrection?.action === "correct" ||
+        (config.mode === "local" && effectiveStatus === "corrected");
       const hasPendingEdits = editing && hasUnsavedEdits();
       if (hasSavedCorrection || hasPendingEdits) {
         const message = hasSavedCorrection

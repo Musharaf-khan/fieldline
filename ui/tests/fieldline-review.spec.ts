@@ -209,3 +209,59 @@ test("20. Back to Reports returns to the filtered list", async ({ page }) => {
   await expect(page.getByLabel("Search brand, manufacturer, or snippet")).toHaveValue("EVENT HISTORY");
   await expect(page.getByTestId("report-row")).toHaveCount(1);
 });
+
+test("21. Local mode asks before approving a report already corrected on the server", async ({
+  page,
+}) => {
+  await page.route("**/data/config.json", async (route) => {
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        mode: "local",
+        features: { board: true, live: false },
+        live: { kind: "none", url: null },
+      }),
+    });
+  });
+
+  let approveRequests = 0;
+  await page.route("**/api/corrections", async (route) => {
+    const body = route.request().postDataJSON() as { action: string };
+    if (body.action === "approve") approveRequests += 1;
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true }),
+    });
+  });
+
+  let dialogCount = 0;
+  let acceptNext = false;
+  page.on("dialog", async (dialog) => {
+    dialogCount += 1;
+    if (acceptNext) {
+      await dialog.accept();
+    } else {
+      await dialog.dismiss();
+    }
+  });
+
+  // Report 5340352 has review_status: "corrected" on the server with no in-memory correction.
+  await page.goto("/#/reports/5340352");
+  const headerBadge = page.locator(".page-header .badge");
+  await expect(headerBadge).toHaveText("Corrected");
+
+  // Dismiss -> sends no request and keeps Corrected badge.
+  acceptNext = false;
+  await page.getByRole("button", { name: "Approve" }).click();
+  expect(dialogCount).toBe(1);
+  expect(approveRequests).toBe(0);
+  await expect(headerBadge).toHaveText("Corrected");
+
+  // Accept -> sends exactly one approve request and updates badge to Approved.
+  acceptNext = true;
+  await page.getByRole("button", { name: "Approve" }).click();
+  expect(dialogCount).toBe(2);
+  await expect.poll(() => approveRequests).toBe(1);
+  await expect(headerBadge).toHaveText("Approved");
+});
