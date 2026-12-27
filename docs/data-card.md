@@ -48,7 +48,9 @@ Length: median 243 characters, 95% under 1,167, longest 21,852. 29 exceed 4,000.
 
 - **Copied text.** 18,031 texts are distinct once digits are ignored. One maintenance
   template appears 561 times. Task 3 handles this.
-- **The label list doesn't fit yet.** It was chosen from raw FDA totals, which one
+- **"Other" is very common.** The owner reviewed this on 2026-12-27 and kept the
+  current 24 codes plus "Other". Code scores must therefore always be shown with and
+  without "Other", so a model can't look good just by guessing it. The list was chosen from raw FDA totals, which one
   manufacturer dominates. Here 12,320 reports include "Other" and 9,680 have only
   "Other". Of reports with a useful code, 48% are fully covered by the list.
 - **FDA codes overlap and get retired.** There are 338 distinct codes. "Device
