@@ -46,6 +46,8 @@ def main(argv: list[str] | None = None) -> int:
     label.add_argument("--data", type=Path, default=Path("data"))
     label.add_argument("--labels", type=Path, default=Path("golden/labels.jsonl"))
     label.add_argument("--port", type=int, default=8000)
+    score = commands.add_parser("evaluate", help="score every system against the hand labels")
+    score.add_argument("--practice", action="store_true", help="score the practice reports and save nothing")
     args = parser.parse_args(argv)
     try:
         if args.command == "ingest":
@@ -71,6 +73,13 @@ def main(argv: list[str] | None = None) -> int:
             app = create_app(args.data, args.labels)
             print(f"Open http://127.0.0.1:{args.port}/label?set=practice  (Control+C stops it)", flush=True)
             uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
+            return 0
+        if args.command == "evaluate":
+            from fieldline import evaluate
+
+            metrics = evaluate.evaluate(evaluate.Paths(), "tune" if args.practice else "golden")
+            print(f"{metrics.golden_count} reports" + (", practice only, not saved" if args.practice else ""))
+            print(evaluate.as_table(metrics))
             return 0
         print(f"OK: {check_site(args.folder)} reports")
     except (OSError, ValueError, httpx.HTTPError) as error:
