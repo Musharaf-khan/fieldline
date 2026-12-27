@@ -12,3 +12,19 @@ jobs:
           python-version: "3.11"
       - run: pip install -e ".[dev]"
       - run: pytest -q
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
+      # No network at all: search must still work from the models in the image.
+      - run: docker run -d --name offline --network none -e LOCAL_ONLY=1 fieldline-fieldline
+      - run: docker compose up -d
+      - name: Check the running app
+        run: |
+          curl --retry 20 --retry-delay 2 --retry-all-errors -fsS http://127.0.0.1:8080/data/meta.json
+          curl -fsS http://127.0.0.1:8080/ | grep -q '<div id="root"'
+          curl -fsS 'http://127.0.0.1:8080/api/search?q=damaged+pole+clamp' | grep -q '"id"'
+          docker exec offline python -c "import urllib.request as u; assert b'\"id\"' in u.urlopen('http://127.0.0.1:8080/api/search?q=damaged+pole+clamp').read()"
+      - if: failure()
+        run: docker compose logs; docker logs offline

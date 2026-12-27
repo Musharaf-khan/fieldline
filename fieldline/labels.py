@@ -22,6 +22,10 @@ OUTCOME_HELP = {
 }
 
 
+def now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
 class Label(Strict):
     report_id: str
     problem_codes: list[Code]
@@ -29,7 +33,7 @@ class Label(Strict):
     outcome: Outcome
     cause_stated: bool
     skipped_reason: str | None = Field(default=None, min_length=1, max_length=300)
-    labelled_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat(timespec="seconds"))
+    labelled_at: str = Field(default_factory=now)
 
     @model_validator(mode="after")
     def _codes_once(self):
@@ -51,16 +55,21 @@ def load_labels(path: Path) -> dict[str, Label]:
     return labels
 
 
-def append_label(path: Path, label: Label) -> None:
+def append_line(path: Path, line: str) -> None:
+    """Add one line and make sure it reaches the disk."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a+b") as f:
         if f.tell():
             f.seek(-1, os.SEEK_END)
             if f.read(1) != b"\n":
                 f.write(b"\n")
-        f.write(label.model_dump_json().encode() + b"\n")
+        f.write(line.encode() + b"\n")
         f.flush()
         os.fsync(f.fileno())
+
+
+def append_label(path: Path, label: Label) -> None:
+    append_line(path, label.model_dump_json())
 
 
 def label_to_form(label: Label) -> dict[str, list[str]]:

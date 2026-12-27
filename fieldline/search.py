@@ -1,6 +1,7 @@
 """Find reports by keyword and by meaning. An empty list means there isn't enough evidence."""
 
 import json
+import os
 import random
 import re
 import sqlite3
@@ -34,17 +35,22 @@ class Models:
 
     name = EMBEDDER
 
+    def __init__(self, offline: bool = False):
+        # the library's own default is a temporary folder that the system empties
+        folder = os.environ.get("FASTEMBED_CACHE_PATH") or Path.home() / ".cache" / "fieldline"
+        self.options = {"cache_dir": str(folder), "local_files_only": offline}
+
     @cached_property
     def _embedder(self):
         from fastembed import TextEmbedding
 
-        return TextEmbedding(EMBEDDER)
+        return TextEmbedding(EMBEDDER, **self.options)
 
     @cached_property
     def _reranker(self):
         from fastembed.rerank.cross_encoder import TextCrossEncoder
 
-        return TextCrossEncoder(RERANKER)
+        return TextCrossEncoder(RERANKER, **self.options)
 
     def passages(self, texts: list[str]) -> np.ndarray:
         # similar lengths together, so short texts aren't padded to match long ones
@@ -106,11 +112,15 @@ def _snippet(text: str, words: list[str], size: int = 200) -> str:
 
 
 class Index:
-    def __init__(self, path: Path, models=None):
+    def __init__(self, path: Path, models=None, in_memory: bool = False):
         self.models = models or Models()
         if not path.exists():
             raise FileNotFoundError(f"{path} is missing. Build the search index first.")
         self.db = sqlite3.connect(f"file:{path}?mode=ro", uri=True, check_same_thread=False)
+        if in_memory:
+            disk, self.db = self.db, sqlite3.connect(":memory:", check_same_thread=False)
+            disk.backup(self.db)
+            disk.close()
         name, blob = self.db.execute("SELECT model, vectors FROM extra").fetchone()
         if name != self.models.name:
             raise ValueError("The index was made with another model. Build the search index again.")

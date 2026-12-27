@@ -1,0 +1,21 @@
+services:
+  fieldline:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080" # this computer only
+    environment:
+      # 1 = refuse any model that isn't inside this container
+      LOCAL_ONLY: ${LOCAL_ONLY:-1}
+      MODEL_URL: ${MODEL_URL:-}
+      MODEL_NAME: ${MODEL_NAME:-qwen3:1.7b}
+      MODEL_API_KEY: ${MODEL_API_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - state:/app/state
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  state:

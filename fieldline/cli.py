@@ -6,28 +6,8 @@ from pathlib import Path
 
 import httpx
 
-from fieldline import dataset, extract, ingest, schema
-
-
-def check_site(folder: Path) -> int:
-    """Validate a folder of site files and return how many reports it has."""
-
-    def load(name: str):
-        return json.loads((folder / name).read_text())
-
-    schema.Config.model_validate(load("config.json"))
-    meta = schema.Meta.model_validate(load("meta.json"))
-    schema.Metrics.model_validate(load("metrics.json"))
-    if (folder / "board.json").exists():
-        schema.Board.model_validate(load("board.json"))
-    rows = [schema.ReportRow.model_validate(r) for r in load("reports.json")]
-    for row in rows:
-        detail = schema.ReportDetail.model_validate(load(f"reports/{row.id}.json"))
-        if any(getattr(detail, f) != getattr(row, f) for f in schema.ReportRow.model_fields):
-            raise ValueError(f"report {row.id} differs between the list and its own file")
-    if meta.report_count != len(rows):
-        raise ValueError("report_count does not match reports.json")
-    return len(rows)
+from fieldline import dataset, extract, ingest
+from fieldline.export import check_site, export_site
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -51,6 +31,15 @@ def main(argv: list[str] | None = None) -> int:
     score.add_argument("--search", action="store_true", help="score the search instead, and save it")
     find = commands.add_parser("index", help="build the search index")
     find.add_argument("--data", type=Path, default=Path("data"))
+    site = commands.add_parser("export", help="write the website files from scored results")
+    site.add_argument("--out", type=Path, default=Path("site/data"))
+    site.add_argument("--live-url", help="address of the Hugging Face Space for live extraction")
+    serve = commands.add_parser("serve", help="open the analyst screen on this computer")
+    serve.add_argument("--site", type=Path, help="site files to show (default: site/data, or the sample)")
+    serve.add_argument("--ui", type=Path, default=Path("ui/dist"))
+    serve.add_argument("--corrections", type=Path, default=Path("data/corrections.jsonl"))
+    serve.add_argument("--host", default="127.0.0.1", help="only a container needs to change this")
+    serve.add_argument("--port", type=int, default=8080)
     args = parser.parse_args(argv)
     try:
         if args.command == "ingest":
@@ -67,6 +56,23 @@ def main(argv: list[str] | None = None) -> int:
             rows = [dataset.DatasetRow.model_validate_json(x) for x in (args.data / "dataset.jsonl").open()]
             count = extract.write_pack(rows, args.out)
             print(f"Packed {count} reports in {shutil.make_archive(str(args.out), 'zip', args.out)}")
+            return 0
+        if args.command == "export":
+            from fieldline.evaluate import Paths
+
+            print(f"Wrote {export_site(Paths(), args.out, live_url=args.live_url)} reports to {args.out}")
+            return 0
+        if args.command == "serve":
+            import uvicorn
+
+            from fieldline.api import create_site_app
+
+            folder = args.site or (Path("site/data") if Path("site/data").exists() else Path("sample-data"))
+            if not args.ui.exists():
+                raise FileNotFoundError(f"{args.ui} is missing. Build the screen first: cd ui && npm ci && npm run build")
+            app = create_site_app(folder, args.corrections, args.ui)
+            print(f"Open http://127.0.0.1:{args.port}  (showing {folder}, Control+C stops it)", flush=True)
+            uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
             return 0
         if args.command == "label":
             import uvicorn

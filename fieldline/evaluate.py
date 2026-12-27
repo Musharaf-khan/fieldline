@@ -1,5 +1,6 @@
 """Score every system against hand labels. No published number comes from anywhere else."""
 
+import hashlib
 import json
 import random
 from collections import Counter, defaultdict
@@ -177,6 +178,12 @@ def load_run(path: Path, needed: list[str]) -> dict[str, dict]:
     return rows
 
 
+def fingerprint(paths: Paths) -> dict[str, str]:
+    """Identifies the exact labels and answers behind a set of scores."""
+    files = {"labels": paths.labels, "small": paths.runs / "small.jsonl", "reference": paths.runs / "reference.jsonl"}
+    return {name: hashlib.sha256(f.read_bytes()).hexdigest() for name, f in files.items()}
+
+
 def evaluate(paths: Paths, group: str = "golden") -> Metrics:
     """Score the golden set and save it, or score the tuning set and only return it."""
     rows = [DatasetRow.model_validate_json(x) for x in paths.dataset.open()]
@@ -238,7 +245,7 @@ def evaluate(paths: Paths, group: str = "golden") -> Metrics:
     if group == "golden":
         paths.metrics.parent.mkdir(parents=True, exist_ok=True)
         full = {
-            "skipped": skipped, "systems": details,
+            "made_from": fingerprint(paths), "skipped": skipped, "systems": details,
             "always_most_common_code": {
                 "code": common,
                 "micro_f1": round(micro_f1([baseline_item(x, [common], group_of(x)) for x in used]), 4),

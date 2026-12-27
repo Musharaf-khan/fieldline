@@ -1,0 +1,11 @@
+*
+!pyproject.toml
+!fieldline
+!sample-data
+!site
+!ui
+ui/node_modules
+ui/dist
+ui/test-results
+**/__pycache__
+**/.DS_Store
