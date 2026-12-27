@@ -1,0 +1,45 @@
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from fieldline import schema
+
+
+def check_site(folder: Path) -> int:
+    """Validate a folder of site files and return how many reports it has."""
+
+    def load(name: str):
+        return json.loads((folder / name).read_text())
+
+    schema.Config.model_validate(load("config.json"))
+    meta = schema.Meta.model_validate(load("meta.json"))
+    schema.Metrics.model_validate(load("metrics.json"))
+    if (folder / "board.json").exists():
+        schema.Board.model_validate(load("board.json"))
+    rows = [schema.ReportRow.model_validate(r) for r in load("reports.json")]
+    for row in rows:
+        detail = schema.ReportDetail.model_validate(load(f"reports/{row.id}.json"))
+        if any(getattr(detail, f) != getattr(row, f) for f in schema.ReportRow.model_fields):
+            raise ValueError(f"report {row.id} differs between the list and its own file")
+    if meta.report_count != len(rows):
+        raise ValueError("report_count does not match reports.json")
+    return len(rows)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="fieldline")
+    commands = parser.add_subparsers(dest="command", required=True)
+    check = commands.add_parser("check", help="validate a folder of site files")
+    check.add_argument("folder", type=Path)
+    args = parser.parse_args(argv)
+    try:
+        print(f"OK: {check_site(args.folder)} reports")
+    except (OSError, ValueError) as error:
+        print(f"Failed: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
