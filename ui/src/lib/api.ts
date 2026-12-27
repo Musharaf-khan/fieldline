@@ -1,4 +1,13 @@
-import type { Board, Config, Correction, Meta, Metrics, ReportDetail, ReportRow } from "./types";
+import type {
+  Board,
+  Config,
+  Correction,
+  Meta,
+  Metrics,
+  ReportDetail,
+  ReportRow,
+  SearchHit,
+} from "./types";
 
 async function fetchJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(path, { signal, cache: "no-store" });
@@ -30,6 +39,11 @@ export function loadMetrics(signal?: AbortSignal): Promise<Metrics> {
 
 export function loadBoard(signal?: AbortSignal): Promise<Board> {
   return fetchJson<Board>("./data/board.json", signal);
+}
+
+export function searchReportsByMeaning(query: string, signal?: AbortSignal): Promise<SearchHit[]> {
+  const clamped = query.slice(0, 500);
+  return fetchJson<SearchHit[]>(`./api/search?q=${encodeURIComponent(clamped)}`, signal);
 }
 
 export async function postCorrection(correction: Correction): Promise<void> {

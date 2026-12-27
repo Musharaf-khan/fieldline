@@ -69,6 +69,12 @@ export interface SimilarReport {
   score: number;
 }
 
+export interface SearchHit {
+  id: string;
+  score: number;
+  snippet: string;
+}
+
 export interface ReportDetail extends ReportRow {
   report_number: string;
   narrative: string;

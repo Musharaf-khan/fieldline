@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { SemanticSearch } from "../components/SemanticSearch";
 import { EmptyState, ErrorState, LoadingState } from "../components/StateBox";
 import { loadReports } from "../lib/api";
 import { formatStatus } from "../lib/format";
@@ -127,6 +128,8 @@ export function ReportsPage({ meta, query, isStatic }: ReportsPageProps) {
           </span>
         )}
       </div>
+
+      {!isStatic && <SemanticSearch />}
 
       <form
         className="filters-bar"

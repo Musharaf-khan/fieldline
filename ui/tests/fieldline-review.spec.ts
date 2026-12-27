@@ -265,3 +265,106 @@ test("21. Local mode asks before approving a report already corrected on the ser
   await expect.poll(() => approveRequests).toBe(1);
   await expect(headerBadge).toHaveText("Approved");
 });
+
+test("22. Relative local favicon loads with HTTP 200", async ({ page, request }) => {
+  await page.goto("/#/");
+  const iconHref = await page.locator('link[rel="icon"]').getAttribute("href");
+  expect(iconHref).toBe("./favicon.svg");
+
+  const res = await request.get("/favicon.svg");
+  expect(res.status()).toBe(200);
+  const body = await res.text();
+  expect(body).toContain("<svg");
+});
+
+test("23. Search by meaning is hidden in static mode and handles results, empty, waiting, and errors in local mode", async ({
+  page,
+}) => {
+  // Static mode: box must be hidden.
+  await page.goto("/#/");
+  await expect(page.getByRole("heading", { name: "Reports" })).toBeVisible();
+  await expect(page.getByLabel("Search by meaning")).toHaveCount(0);
+
+  // Local mode: box is visible and calls GET ./api/search?q=...
+  await page.route("**/data/config.json", async (route) => {
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        mode: "local",
+        features: { board: true, live: false },
+        live: { kind: "none", url: null },
+      }),
+    });
+  });
+
+  let requestedQuery = "";
+  let releaseSearch: (() => void) | null = null;
+  let nextMode: "hits" | "empty" | "error" = "hits";
+
+  await page.route("**/api/search**", async (route) => {
+    const url = new URL(route.request().url());
+    requestedQuery = url.searchParams.get("q") ?? "";
+
+    if (nextMode === "hits") {
+      await new Promise<void>((resolve) => {
+        releaseSearch = resolve;
+      });
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify([
+          { id: "10001074", score: 0.9123, snippet: "First hit <img src=x onerror=alert(1)>" },
+          { id: "5339989", score: 0.7456, snippet: "Second hit air-in-line alarm" },
+        ]),
+      });
+      return;
+    }
+    if (nextMode === "empty") {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify([]),
+      });
+      return;
+    }
+    await route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "Unavailable" }),
+    });
+  });
+
+  await page.reload();
+  const input = page.getByRole("searchbox", { name: "Search by meaning" });
+  await expect(input).toBeVisible();
+  await expect(input).toHaveAttribute("maxlength", "500");
+
+  // 1) Loading state + ordered plain-text results without scores.
+  await input.fill("air in line alarm");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.getByText(/Searching by meaning/i)).toBeVisible();
+
+  await expect.poll(() => requestedQuery).toBe("air in line alarm");
+  releaseSearch!();
+
+  const items = page.getByTestId("semantic-result");
+  await expect(items).toHaveCount(2);
+  await expect(items.nth(0)).toContainText("Report 10001074");
+  await expect(items.nth(0)).toContainText("First hit <img src=x onerror=alert(1)>");
+  await expect(items.nth(0).locator("img")).toHaveCount(0);
+  await expect(items.nth(0)).not.toContainText("0.9123");
+  await expect(items.nth(1)).toContainText("Report 5339989");
+  await expect(items.nth(1)).not.toContainText("0.7456");
+
+  // 2) Empty result list.
+  nextMode = "empty";
+  await input.fill("unmatched phrase");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.getByText("Not enough evidence to answer.")).toBeVisible();
+
+  // 3) Failed request.
+  nextMode = "error";
+  await input.fill("server down phrase");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.getByText("Search is not available right now.")).toBeVisible();
+});
