@@ -7,7 +7,7 @@ from pathlib import Path
 import httpx
 
 from fieldline import dataset, extract, ingest
-from fieldline.export import check_site, export_site
+from fieldline.export import check_site, export_site, write_space
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -34,6 +34,8 @@ def main(argv: list[str] | None = None) -> int:
     site = commands.add_parser("export", help="write the website files from scored results")
     site.add_argument("--out", type=Path, default=Path("site/data"))
     site.add_argument("--live-url", help="address of the Hugging Face Space for live extraction")
+    space = commands.add_parser("space-pack", help="write the folder to upload as the live Hugging Face Space")
+    space.add_argument("--out", type=Path, default=Path("build/space"))
     serve = commands.add_parser("serve", help="open the analyst screen on this computer")
     serve.add_argument("--site", type=Path, help="site files to show (default: site/data, or the sample)")
     serve.add_argument("--ui", type=Path, default=Path("ui/dist"))
@@ -61,6 +63,10 @@ def main(argv: list[str] | None = None) -> int:
             from fieldline.evaluate import Paths
 
             print(f"Wrote {export_site(Paths(), args.out, live_url=args.live_url)} reports to {args.out}")
+            return 0
+        if args.command == "space-pack":
+            write_space(args.out)
+            print(f"Wrote the live service to {args.out}")
             return 0
         if args.command == "serve":
             import uvicorn

@@ -8,7 +8,7 @@ from pathlib import Path
 from fieldline import schema
 from fieldline.dataset import DatasetRow
 from fieldline.evaluate import Paths, fingerprint, load_run
-from fieldline.extract import parse_output
+from fieldline.extract import ROOT, parse_output
 from fieldline.search import Index, build_index
 
 SNIPPET = 140
@@ -105,3 +105,15 @@ def export_site(paths: Paths, out: Path, snapshot_date: str | None = None, live_
         return count
     finally:
         shutil.rmtree(part, ignore_errors=True)
+
+
+def write_space(out: Path) -> None:
+    """Write the folder to upload as the live Hugging Face Space."""
+    if out.exists() and any(out.iterdir()) and not (out / "run_extract.py").exists():
+        raise ValueError(f"{out} is not a Fieldline Space folder, so it was left alone.")
+    shutil.rmtree(out, ignore_errors=True)
+    (out / "fieldline").mkdir(parents=True)
+    for source in ("space/app.py", "space/README.md", "space/requirements.txt", "kaggle/run_extract.py"):
+        shutil.copy(ROOT / source, out)
+    for name in ("__init__.py", "schema.py", "extract.py"):
+        shutil.copy(ROOT / "fieldline" / name, out / "fieldline")

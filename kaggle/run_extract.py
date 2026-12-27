@@ -68,6 +68,23 @@ def run(rows: list[dict], generate, out: Path, model_key: str, batch_size: int) 
             print(f"{i + len(batch)}/{len(todo)}  {each} ms per report", flush=True)
 
 
+def answer_batch(tokenizer, network, batch: list[list[dict]]) -> list[str]:
+    """The live demo uses this too, so its answers match the measured ones."""
+    import torch
+
+    texts = [
+        tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+        for m in batch
+    ]
+    inputs = tokenizer(texts, return_tensors="pt", padding=True).to(network.device)
+    with torch.inference_mode():
+        output = network.generate(
+            **inputs, max_new_tokens=MAX_NEW_TOKENS, do_sample=False,
+            temperature=None, top_p=None, top_k=None,
+        )
+    return tokenizer.batch_decode(output[:, inputs["input_ids"].shape[1] :], skip_special_tokens=True)
+
+
 def load(model: Model):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
@@ -84,20 +101,7 @@ def load(model: Model):
         model.name, revision=model.revision, dtype=torch.float16, device_map={"": 0}, **options
     ).eval()
 
-    def generate(batch: list[list[dict]]) -> list[str]:
-        texts = [
-            tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=True, enable_thinking=False)
-            for m in batch
-        ]
-        inputs = tokenizer(texts, return_tensors="pt", padding=True).to(network.device)
-        with torch.inference_mode():
-            output = network.generate(
-                **inputs, max_new_tokens=MAX_NEW_TOKENS, do_sample=False,
-                temperature=None, top_p=None, top_k=None,
-            )
-        return tokenizer.batch_decode(output[:, inputs["input_ids"].shape[1] :], skip_special_tokens=True)
-
-    return generate
+    return lambda batch: answer_batch(tokenizer, network, batch)
 
 
 def choose(rows: list[dict], chosen: str | None, ids: str | None, limit: int | None) -> list[dict]:
