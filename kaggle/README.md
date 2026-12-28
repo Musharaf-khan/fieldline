@@ -73,3 +73,35 @@ expected, especially for the small model. That is what we are measuring.
 
 If the run stops early, run it again. Within the same session it continues where it
 stopped; a new saved version starts over.
+
+# Training answers from the big model
+
+The big model answers 4,000 older reports. The small model will learn from the good answers.
+It takes about 2.5 hours and none of the test reports are in it.
+
+1. On your Mac: `.venv/bin/fieldline teacher-pack`. This writes `build/teacher.zip`.
+2. On Kaggle: **Create**, **New Dataset**, drag in `teacher.zip`, name it `fieldline-teacher`, keep it **Private**.
+3. On that dataset's page choose **New Notebook**. Set **Accelerator** to GPU T4 x2 and **Internet** to On.
+4. Replace the first cell with this. Each GPU takes half of the reports:
+
+```bash
+%%bash
+set -e
+pip install -q -U "transformers>=4.56" accelerate bitsandbytes
+SCRIPT=$(find /kaggle/input -path "*fieldline-teacher*" -name run_extract.py | head -1)
+cd /kaggle/working
+CUDA_VISIBLE_DEVICES=0 python "$SCRIPT" --model reference --set train --part 1/2 --out teacher-1.jsonl > teacher-1.log 2>&1 &
+A=$!
+CUDA_VISIBLE_DEVICES=1 python "$SCRIPT" --model reference --set train --part 2/2 --out teacher-2.jsonl > teacher-2.log 2>&1 &
+B=$!
+FAILED=0
+wait $A || FAILED=1
+wait $B || FAILED=1
+tail -n 20 teacher-1.log teacher-2.log
+exit $FAILED
+```
+
+5. Choose **Save Version**, then **Save & Run All (Commit)**. You can close the laptop.
+6. When it is done, download `teacher-1.jsonl` and `teacher-2.jsonl` from **Output** into `data/runs/`.
+
+**Good result:** both logs say `Answers: 2000`.

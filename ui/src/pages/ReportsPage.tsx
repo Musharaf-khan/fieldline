@@ -231,7 +231,7 @@ export function ReportsPage({ meta, query, isStatic }: ReportsPageProps) {
                       <a href={`#/reports/${encodeURIComponent(row.id)}`}>{row.brand}</a>
                     </td>
                     <td>{row.manufacturer}</td>
-                    <td>{row.event_type}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{row.event_type}</td>
                     <td>
                       {row.problem_codes.length === 0 ? (
                         <span className="muted">None</span>

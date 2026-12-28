@@ -46,17 +46,17 @@ Later plans: DistilBERT classifier (2), CPU compression (4), promotion board (6)
 ### Task 1: Choose 4,000 training reports, and fix the split word
 
 **Files:** create `fieldline/distill.py`, `tests/test_distill.py`; modify `fieldline/cli.py`,
-`kaggle/run_extract.py`, `kaggle/README.md`, `ui/src/index.css`.
+`kaggle/run_extract.py`, `kaggle/README.md`, `ui/src/pages/ReportsPage.tsx`.
 
 **Produces:** `choose_reports(rows: list[DatasetRow], count=4000) -> list[DatasetRow]`;
 `fieldline teacher-pack` writes `build/teacher.zip`.
 
-- [ ] Tests: only `train` rows of 4,000 characters or fewer; same choice every time; at most one report per
+- [x] Tests: only `train` rows of 4,000 characters or fewer; same choice every time; at most one report per
   `copy_group`; every injury and death included (1,439); at least 30 per FDA code where that many exist;
   the rest spread evenly over `maker_group`; the pack holds no FDA codes.
-- [ ] Implement. `run_extract.py` gains `--part 1/2` and `--part 2/2` so each GPU takes half.
-- [ ] Reports table: "malfunction" must fit on one line at 1280 px; add a Playwright check.
-- [ ] All tests pass. Commit.
+- [x] Implement. `run_extract.py` gains `--part 1/2` and `--part 2/2` so each GPU takes half.
+- [x] Reports table: "malfunction" must fit on one line at 1280 px; add a Playwright check.
+- [x] All tests pass. Commit.
 - [ ] **Owner:** Kaggle run A. About 2.5 hours, from the measured 3.9 s per report on two GPUs.
 
 ### Task 2: Build the training file

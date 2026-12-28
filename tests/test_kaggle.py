@@ -86,3 +86,18 @@ def test_report_says_why_answers_were_rejected(tmp_path, capsys):
     out.write_text(json.dumps({"id": "1", "raw": "no idea"}) + "\n")
     run_extract.report(ROWS, out)
     assert "1 x not JSON" in capsys.readouterr().out
+
+
+def test_two_parts_cover_everything_once_with_equal_work():
+    parts = [run_extract.take_part(ROWS, p) for p in ("1/2", "2/2")]
+    ids = [r["id"] for part in parts for r in part]
+    assert len(ids) == 50 and set(ids) == {r["id"] for r in ROWS}
+    sizes = [sum(len(r["narrative"]) for r in part) for part in parts]
+    assert abs(sizes[0] - sizes[1]) < 0.05 * sum(sizes)
+    assert run_extract.take_part(ROWS, None) == ROWS
+
+
+@pytest.mark.parametrize("bad", ["0/2", "3/2", "1", "a/b", "1/0"])
+def test_a_bad_part_is_refused(bad):
+    with pytest.raises(ValueError, match="part"):
+        run_extract.take_part(ROWS, bad)

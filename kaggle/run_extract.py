@@ -112,6 +112,16 @@ def choose(rows: list[dict], chosen: str | None, ids: str | None, limit: int | N
     return rows[:limit]
 
 
+def take_part(rows: list[dict], part: str | None) -> list[dict]:
+    """Share the reports between GPUs. Dealing them out by length gives each the same work."""
+    if not part:
+        return rows
+    number, _, total = part.partition("/")
+    if not (number.isdigit() and total.isdigit() and 1 <= int(number) <= int(total)):
+        raise ValueError(f"part must look like 1/2, not {part}")
+    return sorted(rows, key=lambda r: len(r["narrative"]))[int(number) - 1 :: int(total)]
+
+
 def report(rows: list[dict], out: Path) -> None:
     narratives = {r["id"]: r["narrative"] for r in rows}
     results = [parse_output(r["raw"], narratives[r["id"]]) for r in map(json.loads, out.open()) if r["id"] in narratives]
@@ -127,11 +137,13 @@ def main() -> None:
     parser.add_argument("--model", choices=MODELS, required=True)
     parser.add_argument("--input", type=Path, default=Path(__file__).resolve().parent / "input.jsonl")
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--set", choices=("golden", "tune", "demo", "hard"), help="only this set; use tune for trials")
+    parser.add_argument("--set", choices=("golden", "tune", "demo", "hard", "train"), help="only this set; use tune for trials")
     parser.add_argument("--ids", help="comma-separated report ids; default is all")
     parser.add_argument("--limit", type=int, help="only the first N reports, for a quick trial")
+    parser.add_argument("--part", help="1/2 or 2/2, to share the reports between two GPUs")
     args = parser.parse_args()
-    rows = choose([json.loads(line) for line in args.input.open()], args.set, args.ids, args.limit)
+    rows = take_part([json.loads(line) for line in args.input.open()], args.part)
+    rows = choose(rows, args.set, args.ids, args.limit)
     model = MODELS[args.model]
     run(rows, load(model), args.out, args.model, model.batch_size)
     report(rows, args.out)

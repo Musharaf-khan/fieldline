@@ -257,6 +257,11 @@ def write_pack(rows, out: Path) -> int:
         {"id": r.id, "narrative": r.narrative, "set": r.split} for r in rows if r.split in ("golden", "tune", "demo")
     ]
     inputs += [{"id": c.id, "narrative": c.narrative, "set": "hard"} for c in load_hard_cases()]
+    return write_folder(inputs, out)
+
+
+def write_folder(inputs: list[dict], out: Path) -> int:
+    """The reports plus the few files Kaggle needs to run a model over them."""
     (out / "fieldline").mkdir(parents=True, exist_ok=True)
     (out / "input.jsonl").write_text("".join(json.dumps(r) + "\n" for r in inputs))
     shutil.copy(ROOT / "kaggle" / "run_extract.py", out)
