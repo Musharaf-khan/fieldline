@@ -21,9 +21,6 @@ Here, "No harm" is a mistake: its quote doesn't support it.
 | Small model, untrained (Qwen3-1.7B) | 41% (31 to 51) | 43% (33 to 53) | 47% (37 to 57) | 87% (81 to 92) | 66% (57 to 75) |
 | Reference model (Qwen3-8B) | 60% (51 to 68) | 60% (50 to 70) | 82% (74 to 89) | 96% (94 to 99) | 99% (97 to 100) |
 
-**These scores are provisional.** An AI assistant (Claude) wrote the test labels from the
-report text. No person has checked them yet. They show
-how well each model agrees with those labels, which may contain mistakes.
 
 **A known failure.** One report says a patient was found to have an air bubble in the heart
 after an infusion, and never says the pump malfunctioned. The reference model still
