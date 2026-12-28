@@ -3,6 +3,9 @@
 Turns messy FDA infusion pump reports into structured records, with an exact
 quote from the report behind each answer.
 
+**[Open the live site](https://huggingface.co/spaces/musharafkhan/fieldline)**: 300 real reports, the results, and a
+"Try it" page. Free hosting allows each visitor only a few live runs; the saved reports always work.
+
 ![A report beside its extracted record, with quotes underlined in the text](docs/images/report.png)
 
 Every answer links to the words it came from, so a reviewer can check it in seconds.
