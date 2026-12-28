@@ -21,7 +21,8 @@ Nothing here runs by itself. Each step needs the owner's go-ahead.
 1. `fieldline export --live-url https://OWNER-SPACE.hf.space`, or leave out
    `--live-url` to switch live extraction off.
 2. Build the screen: `cd ui && npm ci && npm run build`.
-3. Upload the contents of `ui/dist`, with `site/data` as its `data` folder.
+3. Upload the contents of `ui/dist`, with `site/data` as its `data` folder and `space/site/README.md`
+   beside `index.html`. Use `hf upload`: dragging files into the browser flattens folders.
 
 ## 3. Check
 
@@ -31,5 +32,6 @@ Nothing here runs by itself. Each step needs the owner's go-ahead.
 ## Limits (Hugging Face docs, checked 2026-12-27)
 
 - Signed-out visitors get 2 minutes of GPU time a day, free accounts 5.
+- There is also an undocumented "runs limit". In our test, a signed-out visitor was stopped after 3 runs.
 - Free accounts can host 2 ZeroGPU Spaces.
 - The first request after a quiet period can be slow or fail. The screen says so.

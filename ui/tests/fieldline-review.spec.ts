@@ -30,7 +30,7 @@ test("11. live.ts timeout applies to hanging Gradio connect/predict", async ({ p
   await page.clock.runFor(91_000);
 
   await expect(
-    page.getByText("Live extraction is busy. The saved reports still work."),
+    page.getByText(/Live extraction is busy.*The saved reports still work\./),
   ).toBeVisible();
 });
 

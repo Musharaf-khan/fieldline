@@ -69,7 +69,7 @@ Rules:
 - Text box (20 to 4,000 characters), "Extract" button, result in the same layout as the report page.
 - `api`: `POST {live.url}` with `{text}`. `gradio`: use `@gradio/client` on the Space `live.url`,
   endpoint `/extract`, one text argument. Both return `{extraction, extraction_error}`.
-- Allow 90 seconds, showing elapsed time. On failure or a used-up quota: "Live extraction is
+- Allow 90 seconds, showing elapsed time. On failure or a used-up quota, say so: "Live extraction is
   busy. The saved reports still work." with a link to Reports.
 - Warn: "Don't paste private or patient information."
 

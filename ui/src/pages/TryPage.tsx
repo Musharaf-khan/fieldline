@@ -129,7 +129,7 @@ export function TryPage({ config }: TryPageProps) {
 
       {failed && (
         <div className="state-box state-box-error" role="alert">
-          <p>Live extraction is busy. The saved reports still work.</p>
+          <p>Live extraction is busy, or you have used up the few free runs each visitor gets. The saved reports still work.</p>
           <a href="#/">Go to Reports</a>
         </div>
       )}
