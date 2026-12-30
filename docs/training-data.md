@@ -39,7 +39,7 @@ codes, such as calling an unspecified fault a break. The small model will learn 
 
 - **Few causes.** Only 182 kept answers (9%) state a cause, so the trained model may miss real ones.
 - **Few reports with no problem.** Only 14 kept answers list none.
-- **Rare codes.** Several codes have only 10 to 21 examples. "Deformation Due to Compressive Stress" and
+- **Rare codes.** Ten codes have only 7 to 21 examples. "Deformation Due to Compressive Stress" and
   "Premature Discharge of Battery" have one each, too few to learn from.
 - **Older reports.** Training reports end in 2021; test reports start in 2022.
 
