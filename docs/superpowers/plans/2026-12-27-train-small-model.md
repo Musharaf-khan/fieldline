@@ -57,22 +57,24 @@ Later plans: DistilBERT classifier (2), CPU compression (4), promotion board (6)
 - [x] Implement. `run_extract.py` gains `--part 1/2` and `--part 2/2` so each GPU takes half.
 - [x] Reports table: "malfunction" must fit on one line at 1280 px; add a Playwright check.
 - [x] All tests pass. Commit.
-- [ ] **Owner:** Kaggle run A. About 2.5 hours, from the measured 3.9 s per report on two GPUs.
+- [x] **Owner:** Kaggle run A. About 2.5 hours, from the measured 3.9 s per report on two GPUs.
 
 ### Task 2: Build the training file
 
 **Files:** modify `fieldline/distill.py`, `fieldline/cli.py`, `tests/test_distill.py`; create `docs/training-data.md`.
 
 **Consumes:** `data/runs/teacher-1.jsonl`, `teacher-2.jsonl`.
-**Produces:** `clean_answer(raw: str, narrative: str) -> tuple[str | None, str]` (training text, or the reason it was
+**Produces:** `clean_answer(raw: str, report: DatasetRow) -> tuple[str | None, str]` (training text, or the reason it was
 dropped); `fieldline train-pack` writes `build/train.zip` with `train.jsonl` and `held_out.jsonl` (300 reports).
 
-- [ ] Tests, one per reason for dropping: not usable; a quote not in the report; a value with no quote (except
-  "not_stated"); a cause that just repeats a problem code; an injury or death whose quote contains "NO " or "NOT ".
-- [ ] Test: any overlap with other splits by id or `copy_group` raises an error.
-- [ ] Kept answers are rewritten as clean JSON with the prompt's exact keys.
-- [ ] Record how many were kept and dropped, by reason and by code. Fewer than 2,000 kept: stop and tell the owner.
-- [ ] I read 50 random kept answers and report the error rate before any training. Commit.
+- [x] Tests, one per reason for dropping: not usable; a quote not in the report; a value with no quote (except
+  "not_stated"); a cause that just repeats a problem code.
+  Changed after seeing the data: the "NO"/"NOT" rule for injuries was dropped because it removed correct answers;
+  stricter outcome, cause and FDA-disagreement rules were added. See `docs/training-data.md`.
+- [x] Test: any overlap with other splits by id or `copy_group` raises an error.
+- [x] Kept answers are rewritten as clean JSON with the prompt's exact keys.
+- [x] Record how many were kept and dropped, by reason and by code. Fewer than 2,000 kept: stop and tell the owner.
+- [x] I read 50 random kept answers and report the error rate before any training. Commit.
 
 ### Task 3: Training script
 

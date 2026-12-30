@@ -25,6 +25,9 @@ def main(argv: list[str] | None = None) -> int:
     teacher = commands.add_parser("teacher-pack", help="write the training reports for the big model to answer")
     teacher.add_argument("--data", type=Path, default=Path("data"))
     teacher.add_argument("--out", type=Path, default=Path("build/teacher"))
+    train = commands.add_parser("train-pack", help="clean the big model's answers into training files")
+    train.add_argument("--data", type=Path, default=Path("data"))
+    train.add_argument("--out", type=Path, default=Path("build/train"))
     label = commands.add_parser("label", help="open the page for labelling reports by hand")
     label.add_argument("--data", type=Path, default=Path("data"))
     label.add_argument("--labels", type=Path, default=Path("golden/labels.jsonl"))
@@ -69,6 +72,17 @@ def main(argv: list[str] | None = None) -> int:
             rows = [dataset.DatasetRow.model_validate_json(x) for x in (args.data / "dataset.jsonl").open()]
             count = write_teacher_pack(rows, args.out)
             print(f"Packed {count} reports in {shutil.make_archive(str(args.out), 'zip', args.out)}")
+            return 0
+        if args.command == "train-pack":
+            from fieldline.distill import write_train_pack
+
+            rows = [dataset.DatasetRow.model_validate_json(x) for x in (args.data / "dataset.jsonl").open()]
+            files = [args.data / "runs" / f"teacher-{n}.jsonl" for n in (1, 2)]
+            result = write_train_pack(rows, files, args.out)
+            shutil.make_archive(str(args.out), "zip", args.out)
+            print(f"{len(result.train)} to train on, {len(result.held_out)} held out, in {args.out}.zip")
+            for title, counts in (("Answers", result.reasons), ("Problem codes kept", result.codes)):
+                print(f"{title}:", *(f"  {n} {name}" for name, n in counts.most_common()), sep="\n")
             return 0
         if args.command == "export":
             from fieldline.evaluate import Paths
