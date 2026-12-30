@@ -3,12 +3,13 @@
 import json
 import random
 import re
+import shutil
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
 from fieldline.dataset import MAX_CHARS, DatasetRow
-from fieldline.extract import load_hard_cases, parse_output, write_folder, write_pack
+from fieldline.extract import ROOT, load_hard_cases, parse_output, write_folder, write_pack
 from fieldline.ingest import SEED
 from fieldline.schema import CODES, COMPONENTS, OUTCOMES
 
@@ -173,8 +174,9 @@ def build_examples(
 def write_train_pack(rows: list[DatasetRow], answer_files: list[Path], out: Path) -> Examples:
     """Training examples, plus the usual 580 reports for the trained model to answer afterwards."""
     answers = [json.loads(line) for path in answer_files for line in path.open()]
-    result = build_examples(rows, answers)
+    result = build_examples(rows, answers, HELD_OUT, MINIMUM)
     write_pack(rows, out)
+    shutil.copy(ROOT / "kaggle" / "train.py", out)
     for name, examples in (("train", result.train), ("held_out", result.held_out)):
         (out / f"{name}.jsonl").write_text("".join(json.dumps(e) + "\n" for e in examples))
     return result

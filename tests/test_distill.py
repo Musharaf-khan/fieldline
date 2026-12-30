@@ -5,7 +5,7 @@ import pytest
 
 from fieldline import cli
 from fieldline.dataset import DatasetRow
-from fieldline.distill import build_examples, choose_reports, clean_answer, write_teacher_pack
+from fieldline.distill import build_examples, choose_reports, clean_answer, write_teacher_pack, write_train_pack
 from fieldline.extract import load_hard_cases
 
 GROUPS = ["baxter", "carefusion", "smiths", "hospira_icu", "other"]
@@ -196,3 +196,17 @@ def test_repeated_or_unknown_answers_and_too_few_stop_the_build():
         build_examples(rows, good([555]), held_out=1, minimum=1)
     with pytest.raises(ValueError, match="Only 30"):
         build_examples(rows, good(range(30)), held_out=5, minimum=31)
+
+
+def test_train_pack_has_everything_kaggle_needs(tmp_path, monkeypatch):
+    monkeypatch.setattr("fieldline.distill.MINIMUM", 20)
+    monkeypatch.setattr("fieldline.distill.HELD_OUT", 5)
+    rows = [row(i, narrative=TEXT) for i in range(30)] + [row(99, split="golden")]
+    answers = tmp_path / "a.jsonl"
+    answers.write_text("".join(json.dumps(a) + "\n" for a in good(range(30))))
+    write_train_pack(rows, [answers], tmp_path / "pack")
+    names = {p.relative_to(tmp_path / "pack").as_posix() for p in (tmp_path / "pack").rglob("*") if p.is_file()}
+    assert names == {
+        "train.py", "train.jsonl", "held_out.jsonl", "input.jsonl", "run_extract.py",
+        "fieldline/__init__.py", "fieldline/schema.py", "fieldline/extract.py",
+    }

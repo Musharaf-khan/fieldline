@@ -4,6 +4,7 @@
 """
 
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -23,12 +24,33 @@ class Model:
     revision: str
     four_bit: bool
     batch_size: int
+    adapter: str | None = None  # our trained weights, added on top of the base model
+    base: str | None = None
+    base_revision: str | None = None
 
 
 MODELS = {
     "small": Model("Qwen/Qwen3-1.7B", "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e", False, 16),
     "reference": Model("Qwen/Qwen3-8B", "b968826d9c46dd6066d109eabc6255188de91218", True, 8),
 }
+
+
+def trained_model(folder: Path) -> Model:
+    """Our model, named by the hash of its weights. Refuses an adapter made for another base or prompt."""
+    small = MODELS["small"]
+    info = json.loads((folder / "base.json").read_text())
+    digest = hashlib.sha256((folder / "adapter_model.safetensors").read_bytes()).hexdigest()
+    expected = {
+        "base_name": small.name, "base_revision": small.revision,
+        "prompt_version": PROMPT_VERSION, "adapter_sha256": digest,
+    }
+    for key, value in expected.items():
+        if info.get(key) != value:
+            raise ValueError(f"The adapter's {key} is {info.get(key)}, expected {value}")
+    return Model(
+        "fieldline-qwen3-1.7b", digest, False, small.batch_size,
+        adapter=str(folder), base=small.name, base_revision=small.revision,
+    )
 
 
 def finished_rows(out: Path, model: Model) -> list[dict]:
@@ -44,8 +66,7 @@ def finished_rows(out: Path, model: Model) -> list[dict]:
     return rows
 
 
-def run(rows: list[dict], generate, out: Path, model_key: str, batch_size: int) -> None:
-    model = MODELS[model_key]
+def run(rows: list[dict], generate, out: Path, model: Model, batch_size: int) -> None:
     done = finished_rows(out, model)
     partial = out.with_suffix(".part")
     partial.write_text("".join(json.dumps(r) + "\n" for r in done))
@@ -68,15 +89,18 @@ def run(rows: list[dict], generate, out: Path, model_key: str, batch_size: int) 
             print(f"{i + len(batch)}/{len(todo)}  {each} ms per report", flush=True)
 
 
+def prompt_text(tokenizer, messages: list[dict]) -> str:
+    """Training uses this too, so the model is trained on exactly the prompt it will see."""
+    return tokenizer.apply_chat_template(
+        messages, tokenize=False, add_generation_prompt=True, enable_thinking=False
+    )
+
+
 def answer_batch(tokenizer, network, batch: list[list[dict]]) -> list[str]:
     """The live demo uses this too, so its answers match the measured ones."""
     import torch
 
-    texts = [
-        tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=True, enable_thinking=False)
-        for m in batch
-    ]
-    inputs = tokenizer(texts, return_tensors="pt", padding=True).to(network.device)
+    inputs = tokenizer([prompt_text(tokenizer, m) for m in batch], return_tensors="pt", padding=True).to(network.device)
     with torch.inference_mode():
         output = network.generate(
             **inputs, max_new_tokens=MAX_NEW_TOKENS, do_sample=False,
@@ -91,15 +115,21 @@ def load(model: Model):
 
     if not torch.cuda.is_available():
         sys.exit("No GPU found. In Kaggle, set Accelerator to GPU T4 x2 and run again.")
-    tokenizer = AutoTokenizer.from_pretrained(model.name, revision=model.revision, padding_side="left")
+    name, revision = model.base or model.name, model.base_revision or model.revision
+    tokenizer = AutoTokenizer.from_pretrained(name, revision=revision, padding_side="left")
     options = {}
     if model.four_bit:
         options["quantization_config"] = BitsAndBytesConfig(
             load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16
         )
     network = AutoModelForCausalLM.from_pretrained(
-        model.name, revision=model.revision, dtype=torch.float16, device_map={"": 0}, **options
-    ).eval()
+        name, revision=revision, dtype=torch.float16, device_map={"": 0}, **options
+    )
+    if model.adapter:
+        from peft import PeftModel
+
+        network = PeftModel.from_pretrained(network, model.adapter)
+    network.eval()
 
     return lambda batch: answer_batch(tokenizer, network, batch)
 
@@ -134,7 +164,8 @@ def report(rows: list[dict], out: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", choices=MODELS, required=True)
+    parser.add_argument("--model", choices=(*MODELS, "trained"), required=True)
+    parser.add_argument("--adapter", type=Path, help="folder with our trained weights, for --model trained")
     parser.add_argument("--input", type=Path, default=Path(__file__).resolve().parent / "input.jsonl")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--set", choices=("golden", "tune", "demo", "hard", "train"), help="only this set; use tune for trials")
@@ -142,10 +173,12 @@ def main() -> None:
     parser.add_argument("--limit", type=int, help="only the first N reports, for a quick trial")
     parser.add_argument("--part", help="1/2 or 2/2, to share the reports between two GPUs")
     args = parser.parse_args()
+    if (args.model == "trained") != bool(args.adapter):
+        parser.error("--adapter goes with --model trained")
+    model = trained_model(args.adapter) if args.adapter else MODELS[args.model]
     rows = take_part([json.loads(line) for line in args.input.open()], args.part)
     rows = choose(rows, args.set, args.ids, args.limit)
-    model = MODELS[args.model]
-    run(rows, load(model), args.out, args.model, model.batch_size)
+    run(rows, load(model), args.out, model, model.batch_size)
     report(rows, args.out)
 
 

@@ -105,3 +105,28 @@ exit $FAILED
 6. When it is done, download `teacher-1.jsonl` and `teacher-2.jsonl` from **Output** into `data/runs/`.
 
 **Good result:** both logs say `Answers: 2000`.
+
+# Training the small model
+
+1. On your Mac: `.venv/bin/fieldline train-pack`. This writes `build/train.zip`.
+2. On Kaggle: **Create**, **New Dataset**, drag in `train.zip`, name it `fieldline-train`, keep it **Private**.
+3. On that dataset's page choose **New Notebook**. Set **Accelerator** to GPU T4 x2 and **Internet** to On.
+
+## The 10-minute trial
+
+Put this in the first cell and press play. It trains on 100 examples, then checks that the result can be loaded:
+
+```bash
+%%bash
+set -e
+pip install -q transformers==5.27.1 peft==0.22.0 accelerate==1.16.0
+DIR=$(dirname "$(find /kaggle/input -path "*fieldline-train*" -name train.py | head -1)")
+cd /kaggle/working
+export CUDA_VISIBLE_DEVICES=0
+python "$DIR/train.py" --trial > trial.log 2>&1 || { tail -n 40 trial.log; exit 1; }
+tail -n 40 trial.log
+python "$DIR/run_extract.py" --model trained --adapter trial/adapter --set tune --limit 8 --out trial.jsonl
+```
+
+**Good result:** it ends with `Answers: 8`, and above that it estimates how long the full run takes.
+The loss after training should be lower than before. This trial model is thrown away.

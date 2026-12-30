@@ -25,7 +25,7 @@ def read(path):
 
 def test_writes_one_complete_row_per_report(tmp_path):
     out = tmp_path / "o.jsonl"
-    run_extract.run(ROWS, fake, out, "small", batch_size=8)
+    run_extract.run(ROWS, fake, out, run_extract.MODELS["small"], batch_size=8)
     rows = read(out)
     assert {r["id"] for r in rows} == {r["id"] for r in ROWS} and len(rows) == 50
     assert set(rows[0]) == {"id", "model", "revision", "prompt_version", "raw", "latency_ms"}
@@ -44,19 +44,19 @@ def test_resumes_after_a_crash_and_a_half_written_line(tmp_path):
         return fake(batch)
 
     with pytest.raises(RuntimeError):
-        run_extract.run(ROWS, crash, out, "small", batch_size=8)
+        run_extract.run(ROWS, crash, out, run_extract.MODELS["small"], batch_size=8)
     assert len(read(out)) == 16
     with out.open("a") as f:
         f.write('{"id": "49", "raw": "cut')
     again = []
-    run_extract.run(ROWS, lambda b: again.append(len(b)) or fake(b), out, "small", batch_size=8)
+    run_extract.run(ROWS, lambda b: again.append(len(b)) or fake(b), out, run_extract.MODELS["small"], batch_size=8)
     assert sum(again) == 34 and len(read(out)) == 50
 
 
 def test_rows_from_another_prompt_are_redone(tmp_path):
     out = tmp_path / "o.jsonl"
     out.write_text(json.dumps({"id": "1", "prompt_version": "old", "revision": "old"}) + "\n")
-    run_extract.run(ROWS, fake, out, "small", batch_size=8)
+    run_extract.run(ROWS, fake, out, run_extract.MODELS["small"], batch_size=8)
     assert len(read(out)) == 50 and all(r["prompt_version"] == x.PROMPT_VERSION for r in read(out))
 
 

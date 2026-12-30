@@ -83,15 +83,15 @@ dropped); `fieldline train-pack` writes `build/train.zip` with `train.jsonl` and
 **Produces:** `encode(tokenizer, narrative, answer, limit) -> dict | None`; an `adapter/` folder with `base.json`
 (name, revision, prompt version, data hash); `run_extract.py --model trained --adapter PATH`.
 
-- [ ] Tests with a small stand-in tokenizer: prompt tokens have label -100, answer and end tokens do not;
+- [x] Tests with a small stand-in tokenizer: prompt tokens have label -100, answer and end tokens do not;
   over-long examples return None; a wrong base revision is refused.
-- [ ] Settings: LoRA rank 16, alpha 32, dropout 0.05 on attention and MLP layers; learning rate 2e-4 with
+- [x] Settings: LoRA rank 16, alpha 32, dropout 0.05 on attention and MLP layers; learning rate 2e-4 with
   warm-up and cosine decay; 2 epochs; effective batch 16; fp16; gradient checkpointing.
   Plain LoRA, not QLoRA: the 1.7B model fits on a T4 without 4-bit loss.
-- [ ] Saves every 100 steps and resumes. Keeps the checkpoint with the lowest held-out loss.
-- [ ] **Owner:** a 10-minute Kaggle trial (100 examples, 20 steps). It prints speed, memory and an estimated
+- [x] Saves and checks six times per run (230 steps in all) and resumes. Keeps the checkpoint with the lowest held-out loss.
+- [ ] **Owner:** a 10-minute Kaggle trial (100 examples, one pass of 7 steps). It prints speed, memory and an estimated
   total. Over 8 hours: cut the data or epochs before the full run.
-- [ ] Commit.
+- [x] Commit.
 
 ### Task 4: Full run and scores
 
