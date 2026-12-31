@@ -143,7 +143,7 @@ class Scores(Strict):
 class SystemResult(Strict):
     id: str
     name: str
-    kind: Literal["baseline", "small", "reference"]
+    kind: Literal["baseline", "small", "trained", "reference"]
     scores: Scores
 
 

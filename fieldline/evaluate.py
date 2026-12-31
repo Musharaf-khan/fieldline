@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from statistics import median
+from typing import NamedTuple
 
 from fieldline.baseline import train_baseline
 from fieldline.dataset import DatasetRow, golden_order
@@ -134,6 +135,34 @@ def bootstrap(fn: Callable[[list[Item]], float | None], items: list[Item], n: in
     return Interval(value=round(value, 4), low=round(low, 4), high=round(high, 4))
 
 
+class Pair(NamedTuple):
+    group: int
+    a: Item
+    b: Item
+
+
+def difference(fn: Callable[[list[Item]], float | None], a: list[Item], b: list[Item]) -> Interval | None:
+    """How much better `a` is than `b` on the same reports, drawn together so shared hard reports cancel out."""
+    if [i.label.report_id for i in a] != [i.label.report_id for i in b]:
+        raise ValueError("Both models must be scored on the same reports.")
+
+    def gap(pairs: list[Pair]) -> float | None:
+        x, y = fn([p.a for p in pairs]), fn([p.b for p in pairs])
+        return None if x is None or y is None else x - y
+
+    return bootstrap(gap, [Pair(i.group, i, j) for i, j in zip(a, b, strict=True)])
+
+
+MEASURES: dict[str, Callable[[list[Item]], float | None]] = {
+    "problem_codes": micro_f1,
+    "component": lambda x: accuracy(x, "component"),
+    "outcome": lambda x: accuracy(x, "outcome"),
+    "cause_stated": lambda x: accuracy(x, "cause_stated"),
+    "quote_exact": quote_exact,
+    "valid_output": valid_output,
+}
+
+
 def score(items: list[Item]) -> Scores:
     if not items:
         raise ValueError("There are no labelled reports to score.")
@@ -141,14 +170,7 @@ def score(items: list[Item]) -> Scores:
     if items[0].codes_only:
         return Scores(problem_codes=codes, component=None, outcome=None, cause_stated=None,
                       quote_exact=None, valid_output=None)
-    return Scores(
-        problem_codes=codes,
-        component=bootstrap(lambda x: accuracy(x, "component"), items),
-        outcome=bootstrap(lambda x: accuracy(x, "outcome"), items),
-        cause_stated=bootstrap(lambda x: accuracy(x, "cause_stated"), items),
-        quote_exact=bootstrap(quote_exact, items),
-        valid_output=bootstrap(valid_output, items),
-    )
+    return Scores(**{name: bootstrap(fn, items) for name, fn in MEASURES.items()})
 
 
 def passes(case: HardCase, raw: str) -> bool:
@@ -182,6 +204,8 @@ def fingerprint(paths: Paths) -> dict[str, str]:
     """Identifies the exact labels and answers behind a set of scores."""
     files = {"labels": paths.labels, "drafts": paths.labels.with_name("drafts.jsonl"),
              "small": paths.runs / "small.jsonl", "reference": paths.runs / "reference.jsonl"}
+    if (paths.runs / "trained.jsonl").exists():
+        files["trained"] = paths.runs / "trained.jsonl"
     return {name: hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else "none" for name, f in files.items()}
 
 
@@ -215,7 +239,8 @@ def evaluate(paths: Paths, group: str = "golden", ai_labels: bool = False) -> Me
 
     hard = load_hard_cases()
     needed = [x.report_id for x in used] + [c.id for c in hard]
-    runs = {key: load_run(paths.runs / f"{key}.jsonl", needed) for key in ("small", "reference")}
+    runs = {key: load_run(paths.runs / f"{key}.jsonl", needed) for key in ("small", "trained", "reference")
+            if key != "trained" or (paths.runs / "trained.jsonl").exists()}
 
     tune = {r.id: r for r in rows if r.split == "tune"}
     by_hand = [(r.narrative, labels[i].problem_codes) for i, r in tune.items()
@@ -226,7 +251,7 @@ def evaluate(paths: Paths, group: str = "golden", ai_labels: bool = False) -> Me
     counts = Counter(c for r in train for c in r.fda_codes)
     common = min(counts, key=lambda c: (-counts[c], c))
 
-    results, details = [], {}
+    results, details, answered = [], {}, {}
 
     def add(key: str, name: str, kind: str, items: list[Item], **more) -> None:
         results.append(SystemResult(id=key, name=name, kind=kind, scores=score(items)))
@@ -241,9 +266,16 @@ def evaluate(paths: Paths, group: str = "golden", ai_labels: bool = False) -> Me
     add("tfidf", "Simple classifier", "baseline",
         [baseline_item(x, model.predict(chosen[x.report_id].narrative), group_of(x)) for x in used],
         threshold=model.threshold, threshold_chosen_on=tuned_on)
-    for key, kind, title in (("small", "small", "Small model, untrained"), ("reference", "reference", "Reference model")):
+    for key, kind, title in (
+        ("small", "small", "Small model, untrained"),
+        ("trained", "trained", "Small model, after training"),
+        ("reference", "reference", "Reference model"),
+    ):
+        if key not in runs:
+            continue
         run = runs[key]
         items = [model_item(x, run[x.report_id]["raw"], chosen[x.report_id].narrative, group_of(x)) for x in used]
+        answered[key] = items
         first = next(iter(run.values()))
         passed = [c.id for c in hard if passes(c, run[c.id]["raw"])]
         add(key, f"{title} ({first['model'].split('/')[-1]})", kind, items,
@@ -252,6 +284,13 @@ def evaluate(paths: Paths, group: str = "golden", ai_labels: bool = False) -> Me
             outcome_recall=outcome_recall(items), hard_cases_passed=len(passed), hard_cases_total=len(hard),
             hard_cases_failed=[c.id for c in hard if c.id not in passed])
 
+    differences = {
+        f"trained_minus_{other}": {
+            name: gap.model_dump() if (gap := difference(fn, answered["trained"], answered[other])) else None
+            for name, fn in MEASURES.items()
+        }
+        for other in ("small", "reference") if "trained" in answered
+    }
     now = datetime.now(UTC)
     made = Counter(x.source for x in used)
     counts = LabelCounts(by_hand=made["hand"], checked=made["checked"], ai_only=made["ai"])
@@ -260,6 +299,7 @@ def evaluate(paths: Paths, group: str = "golden", ai_labels: bool = False) -> Me
         paths.metrics.parent.mkdir(parents=True, exist_ok=True)
         full = {
             "made_from": fingerprint(paths), "skipped": skipped, "labels": counts.model_dump(), "drafts_changed": changed, "systems": details,
+            **({"differences": differences} if differences else {}),
             "always_most_common_code": {
                 "code": common,
                 "micro_f1": round(micro_f1([baseline_item(x, [common], group_of(x)) for x in used]), 4),

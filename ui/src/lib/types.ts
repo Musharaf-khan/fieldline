@@ -103,7 +103,7 @@ export interface Scores {
 export interface SystemResult {
   id: string;
   name: string;
-  kind: "baseline" | "small" | "reference";
+  kind: "baseline" | "small" | "trained" | "reference";
   scores: Scores;
 }
 

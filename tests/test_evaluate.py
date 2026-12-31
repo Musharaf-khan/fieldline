@@ -246,3 +246,41 @@ def test_changed_drafts_make_old_scores_out_of_date(project):
     before = ev.fingerprint(project)
     draft_all(project, 99)
     assert ev.fingerprint(project) != before
+
+
+def test_trained_model_is_scored_when_its_answers_exist(project):
+    write_run(project, "small", raw=answer(outcome="injury"))
+    before = ev.fingerprint(project)
+    ev.evaluate(project)
+    assert "differences" not in json.loads(project.details.read_text())
+    write_run(project, "trained")
+    assert ev.fingerprint(project) != before
+    metrics = ev.evaluate(project)
+    assert [x.kind for x in metrics.systems] == ["baseline", "small", "trained", "reference"]
+    assert [x.name for x in metrics.systems][2] == "Small model, after training (trained)"
+    details = json.loads(project.details.read_text())
+    assert details["systems"]["trained"]["hard_cases_total"] == 30
+    gain = details["differences"]["trained_minus_small"]
+    assert gain["outcome"] == {"value": 1, "low": 1, "high": 1} and gain["component"]["value"] == 0
+    assert details["differences"]["trained_minus_reference"]["outcome"]["value"] == 0
+
+
+def test_a_bad_trained_file_stops_the_run(project):
+    write_run(project, "trained", ids=["1"])
+    with pytest.raises(ValueError, match="trained.jsonl"):
+        ev.evaluate(project)
+    assert not project.metrics.exists()
+
+
+def test_paired_difference_is_steadier_than_two_separate_ranges():
+    """Both models fail on the same hard reports, so the gap is clearer than either score."""
+    labels = [label(i) for i in range(60)]
+    wrong = answer(outcome="death")
+    a = items(*[(x, wrong if i % 2 else answer()) for i, x in enumerate(labels)])
+    b = items(*[(x, wrong if i % 2 or i < 12 else answer()) for i, x in enumerate(labels)])
+    gap = ev.difference(lambda x: ev.accuracy(x, "outcome"), a, b)
+    assert gap.value == pytest.approx(0.1) and gap.low > 0
+    single = ev.bootstrap(lambda x: ev.accuracy(x, "outcome"), a)
+    assert gap.high - gap.low < single.high - single.low
+    with pytest.raises(ValueError, match="same reports"):
+        ev.difference(lambda x: ev.accuracy(x, "outcome"), a, b[1:])
