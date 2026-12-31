@@ -19,13 +19,17 @@ Here, "No harm" is a mistake: its quote doesn't support it.
 |---|---|---|---|---|---|
 | Simple classifier | 31% (23 to 38) | n/a | n/a | n/a | n/a |
 | Small model, untrained (Qwen3-1.7B) | 41% (31 to 51) | 43% (33 to 53) | 47% (37 to 57) | 87% (81 to 92) | 66% (57 to 75) |
+| **Small model, after our training** | **60% (51 to 69)** | **54% (45 to 64)** | **84% (76 to 91)** | **97% (94 to 99)** | **97% (93 to 100)** |
 | Reference model (Qwen3-8B) | 60% (51 to 68) | 60% (50 to 70) | 82% (74 to 89) | 96% (94 to 99) | 99% (97 to 100) |
 
+**Training worked.** We fine-tuned the 1.7B model on 1,828 checked answers from the 8B model, on one free Kaggle GPU.
+Problem codes rose 19 points and patient outcome 37. We found no clear gap to the 8B model on any score in this table,
+though 100 reports could hide a difference of several points. How: [training data](docs/training-data.md).
 
 **A known failure.** One report says a patient was found to have an air bubble in the heart
 after an infusion, and never says the pump malfunctioned. The reference model still
-reported "Excess Flow or Over-Infusion". On 30 made-up tricky reports, the reference model
-passes 14 and the small model 6. More in [results](docs/results.md).
+reported "Excess Flow or Over-Infusion". On 30 made-up tricky reports, the trained model
+passes 17, the reference model 14 and the untrained model 6. More in [results](docs/results.md).
 
 ## How it works
 
@@ -40,8 +44,10 @@ passes 14 and the small model 6. More in [results](docs/results.md).
    or answers changed after scoring.
 5. **Review:** people approve or correct records on screen.
 
-**Next:** fine-tune the small model and let it take over a task only after it proves it
-matches the larger one.
+6. **Training:** the large model answers older reports, code drops doubtful answers, and the small model learns from
+   the rest with LoRA.
+
+**Next:** let the small model take over a task only after it proves it matches the larger one.
 
 ## Run it on your computer
 
@@ -82,6 +88,7 @@ never change the test labels or train a model without review.
 |---|---|
 | `fieldline ingest`, `dataset` | Download the reports, then group copies and split them |
 | `fieldline kaggle-pack` | Pack reports for the model run ([guide](kaggle/README.md)) |
+| `fieldline teacher-pack`, `train-pack` | Pack reports for the large model to answer, then clean its answers for training |
 | `fieldline label` | Label reports, or check AI drafts |
 | `fieldline evaluate` | Score every system. `--ai-labels` uses AI drafts where no person has checked. `--search` scores the search |
 | `fieldline export` | Write the website files, only if the scores match the current labels and answers |

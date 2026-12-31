@@ -98,13 +98,13 @@ dropped); `fieldline train-pack` writes `build/train.zip` with `train.jsonl` and
 **Files:** modify `fieldline/evaluate.py`, `fieldline/schema.py`, `fieldline/export.py`, `ui/src/lib/types.ts`,
 `docs/results.md`, `README.md`, tests.
 
-- [ ] **Owner:** Kaggle run B: train, then answer all 580 reports in the same run, to save the owner a step.
-- [ ] Freeze the adapter: save its hash in `results/`. Check usable answers on the 50 `tune` reports before scoring
+- [x] **Owner:** Kaggle run B: train, then answer all 580 reports in the same run, to save the owner a step.
+- [x] Freeze the adapter: save its hash in `results/`. Check usable answers on the 50 `tune` reports before scoring
   any test report.
-- [ ] Tests: `evaluate` works with and without a trained run; it reports trained minus untrained for each score,
+- [x] Tests: `evaluate` works with and without a trained run; it reports trained minus untrained for each score,
   with a paired 95% interval resampled by `copy_group`.
-- [ ] Score once. Publish the table, the paired differences and the hard cases passed, better or worse.
-- [ ] Commit.
+- [x] Score once. Publish the table, the paired differences and the hard cases passed, better or worse.
+- [x] Commit.
 
 ### Task 5: Publish
 

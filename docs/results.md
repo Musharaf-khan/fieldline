@@ -2,7 +2,7 @@
 
 ## Extraction
 
-Made by `fieldline evaluate --ai-labels` on 100 test reports, 2026-12-27. Full output:
+Made by `fieldline evaluate --ai-labels` on 100 test reports, 2026-12-31. Full output:
 `results/details.json`. Ranges are 95% intervals.
 
 | System | Problem codes (F1) | Same, without "Other" | Component | Outcome | Cause stated | Exact quotes | Usable answers |
@@ -10,6 +10,7 @@ Made by `fieldline evaluate --ai-labels` on 100 test reports, 2026-12-27. Full o
 | Always answer "Other" | 14% | n/a | n/a | n/a | n/a | n/a | n/a |
 | Simple classifier | 31% (23 to 38) | 29% | n/a | n/a | n/a | n/a | n/a |
 | Qwen3-1.7B, untrained | 41% (31 to 51) | 43% | 43% (33 to 53) | 47% (37 to 57) | 60% (50 to 69) | 87% (81 to 92) | 66% (57 to 75) |
+| **Qwen3-1.7B, after our training** | **60% (51 to 69)** | 63% | 54% (45 to 64) | **84% (76 to 91)** | 90% (84 to 95) | 97% (94 to 99) | 97% (93 to 100) |
 | Qwen3-8B, 4-bit | 60% (51 to 68) | 64% | 60% (50 to 70) | 82% (74 to 89) | 81% (73 to 88) | 96% (94 to 99) | 99% (97 to 100) |
 
 An unusable answer counts as wrong everywhere except the quote score, which covers only
@@ -18,7 +19,30 @@ the quotes a model gave.
 | Hard cases passed | |
 |---|---|
 | Qwen3-1.7B | 6 of 30 |
+| **Qwen3-1.7B, after our training** | **17 of 30** |
 | Qwen3-8B | 14 of 30 |
+
+### What training changed
+
+Each row compares two models on the same 100 reports, in percentage points with 95% intervals.
+
+| | Trained minus untrained | Trained minus Qwen3-8B |
+|---|---|---|
+| Problem codes | **+19 (11 to 27)** | 0 (-7 to 8) |
+| Component | +11 (-1 to 23) | -6 (-15 to 3) |
+| Outcome | **+37 (27 to 47)** | +2 (-4 to 8) |
+| Cause stated | **+30 (20 to 40)** | +9 (1 to 17) |
+| Exact quotes | **+10 (4 to 16)** | 0 (-4 to 4) |
+| Usable answers | **+31 (22 to 40)** | -2 (-6 to 2) |
+
+- Training clearly improved everything except component, where the gain could be chance.
+- We found no clear gap between the trained model and the model about five times its size that taught it, except on
+  cause. That is not proof they are equal: 100 reports could hide a gap of several points.
+- **Ignore the cause score as a sign of skill.** Only 5 of the 100 reports state a cause, so always answering "no
+  cause" would score 95%, more than any model here. The trained model found 4 of the 5 and invented 6; Qwen3-8B found
+  all 5 and invented 18; the untrained model found none and invented 4.
+- The model was trained once, on 1,828 checked answers from Qwen3-8B to reports from before 2022. It was fixed before
+  this scoring, and scored once. How the training answers were made, and their mistakes: [training data](training-data.md).
 
 ### Limits
 
@@ -31,7 +55,7 @@ the quotes a model gave.
 - The simple classifier learned from FDA codes, which often reflect a later inspection
   instead of the text. That puts it at a disadvantage here.
 - Deaths (5) and injuries (9) are few, so scores for them are rough. The small model
-  found 1 of the 9 injuries, the reference model 7.
+  found 1 of the 9 injuries before training and 7 after, the same as the reference model.
 
 ## Search
 

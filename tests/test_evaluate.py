@@ -284,3 +284,11 @@ def test_paired_difference_is_steadier_than_two_separate_ranges():
     assert gap.high - gap.low < single.high - single.low
     with pytest.raises(ValueError, match="same reports"):
         ev.difference(lambda x: ev.accuracy(x, "outcome"), a, b[1:])
+
+
+def test_cause_counts_show_when_no_cause_is_the_easy_answer():
+    data = items(
+        (label(1, cause=True), answer(cause="worn")), (label(2, cause=True), answer()),
+        (label(3), answer(cause="guess")), (label(4), answer()), (label(5), "garbage"),
+    )
+    assert ev.cause_counts(data) == {"stated": 2, "found": 1, "invented": 1, "always_no_cause": 0.6}

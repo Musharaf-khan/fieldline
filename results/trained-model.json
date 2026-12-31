@@ -1,0 +1,30 @@
+{
+  "base_name": "Qwen/Qwen3-1.7B",
+  "base_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "prompt_version": "2",
+  "adapter_sha256": "7929dc7b358b290da170b49d7b2457fe187ab33b2c2048cd9841f9e3cafa693c",
+  "data_sha256": "fdbf0d725d421b6f5c2ea96dcbe58d04fd9e6a0b2dd1dcfb7102f73f9faa8565",
+  "trial": false,
+  "examples": 1828,
+  "held_out": 300,
+  "steps": 230,
+  "loss_before": 0.5877853631973267,
+  "loss_after": 0.09021931886672974,
+  "settings": {
+    "epochs": 2,
+    "learning_rate": 0.0002,
+    "batch": 16,
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ]
+  }
+}

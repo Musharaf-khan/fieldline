@@ -6,7 +6,7 @@
     "checked": 0,
     "ai_only": 100
   },
-  "measured_at": "2026-12-27",
+  "measured_at": "2026-12-31",
   "systems": [
     {
       "id": "tfidf",
@@ -59,6 +59,43 @@
           "value": 0.66,
           "low": 0.57,
           "high": 0.75
+        }
+      }
+    },
+    {
+      "id": "trained",
+      "name": "Small model, after training (fieldline-qwen3-1.7b)",
+      "kind": "trained",
+      "scores": {
+        "problem_codes": {
+          "value": 0.6,
+          "low": 0.5089,
+          "high": 0.6852
+        },
+        "component": {
+          "value": 0.54,
+          "low": 0.45,
+          "high": 0.64
+        },
+        "outcome": {
+          "value": 0.84,
+          "low": 0.76,
+          "high": 0.91
+        },
+        "cause_stated": {
+          "value": 0.9,
+          "low": 0.84,
+          "high": 0.95
+        },
+        "quote_exact": {
+          "value": 0.9668,
+          "low": 0.9362,
+          "high": 0.9925
+        },
+        "valid_output": {
+          "value": 0.97,
+          "low": 0.93,
+          "high": 1.0
         }
       }
     },

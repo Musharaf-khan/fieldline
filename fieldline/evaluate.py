@@ -135,6 +135,17 @@ def bootstrap(fn: Callable[[list[Item]], float | None], items: list[Item], n: in
     return Interval(value=round(value, 4), low=round(low, 4), high=round(high, 4))
 
 
+def cause_counts(items: list[Item]) -> dict[str, float]:
+    """Few reports state a cause, so the plain score rewards a model that never gives one."""
+    stated = [i for i in items if i.label.cause_stated]
+    return {
+        "stated": len(stated),
+        "found": sum(i.cause_stated is True for i in stated),
+        "invented": sum(i.cause_stated is True and not i.label.cause_stated for i in items),
+        "always_no_cause": round(1 - len(stated) / len(items), 4),
+    }
+
+
 class Pair(NamedTuple):
     group: int
     a: Item
@@ -281,7 +292,8 @@ def evaluate(paths: Paths, group: str = "golden", ai_labels: bool = False) -> Me
         add(key, f"{title} ({first['model'].split('/')[-1]})", kind, items,
             model=first["model"], revision=first["revision"], prompt_version=first["prompt_version"],
             median_ms_per_report=median(r["latency_ms"] for r in run.values()),
-            outcome_recall=outcome_recall(items), hard_cases_passed=len(passed), hard_cases_total=len(hard),
+            outcome_recall=outcome_recall(items), causes=cause_counts(items),
+            hard_cases_passed=len(passed), hard_cases_total=len(hard),
             hard_cases_failed=[c.id for c in hard if c.id not in passed])
 
     differences = {
