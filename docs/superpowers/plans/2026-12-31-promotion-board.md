@@ -112,7 +112,7 @@ The drill starts from real clean answers by our model, treated as correct for th
 
 ### Task 4: The Board page
 
-**Files:** modify `ui/src/pages/BoardPage.tsx`, `ui/src/lib/{types,api}.ts`, `ui/src/styles`, `docs/ui-spec.md`; tests in `ui/tests/`.
+**Files:** modify `ui/src/pages/BoardPage.tsx`, `ui/src/lib/{types,api}.ts`, `ui/src/index.css`, `docs/ui-spec.md`; tests in `ui/tests/`.
 
 - [ ] Failing tests: each card lists its checks as Passed, Not passed or Not checked, in words as well as colour; the axis
   fits a -14 point limit; "test reports" replaces "reviewed reports", with the same AI-label notice as Results;
