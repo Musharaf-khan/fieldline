@@ -130,3 +130,25 @@ python "$DIR/run_extract.py" --model trained --adapter trial/adapter --set tune 
 
 **Good result:** it ends with `Answers: 8`, and above that it estimates how long the full run takes.
 The loss after training should be lower than before. This trial model is thrown away.
+
+## The full run
+
+Replace the cell with this, then choose **Save Version**, **Save & Run All (Commit)**. It takes about 3.5 to 4 hours.
+It trains the model, then answers the same 580 reports as the other models:
+
+```bash
+%%bash
+set -e
+pip install -q transformers==5.27.1 peft==0.22.0 accelerate==1.16.0
+DIR=$(dirname "$(find /kaggle/input -path "*fieldline-train*" -name train.py | head -1)")
+cd /kaggle/working
+export CUDA_VISIBLE_DEVICES=0
+python "$DIR/train.py" --out trained > train.log 2>&1 || { tail -n 40 train.log; exit 1; }
+rm -rf trained/checkpoints-*
+python -c "import shutil; shutil.make_archive('adapter', 'zip', 'trained/adapter')"
+grep -E "loss|Saved|memory" train.log
+python "$DIR/run_extract.py" --model trained --adapter trained/adapter --out trained.jsonl > answers.log 2>&1 || echo "ANSWERS FAILED"
+tail -n 20 answers.log
+```
+
+Download `trained.jsonl` and `adapter.zip` from **Output**.

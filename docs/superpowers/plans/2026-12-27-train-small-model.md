@@ -89,7 +89,7 @@ dropped); `fieldline train-pack` writes `build/train.zip` with `train.jsonl` and
   warm-up and cosine decay; 2 epochs; effective batch 16; fp16; gradient checkpointing.
   Plain LoRA, not QLoRA: the 1.7B model fits on a T4 without 4-bit loss.
 - [x] Saves and checks six times per run (230 steps in all) and resumes. Keeps the checkpoint with the lowest held-out loss.
-- [ ] **Owner:** a 10-minute Kaggle trial (100 examples, one pass of 7 steps). It prints speed, memory and an estimated
+- [x] **Owner:** a 10-minute Kaggle trial (100 examples, one pass of 7 steps). It prints speed, memory and an estimated
   total. Over 8 hours: cut the data or epochs before the full run.
 - [x] Commit.
 
@@ -98,8 +98,9 @@ dropped); `fieldline train-pack` writes `build/train.zip` with `train.jsonl` and
 **Files:** modify `fieldline/evaluate.py`, `fieldline/schema.py`, `fieldline/export.py`, `ui/src/lib/types.ts`,
 `docs/results.md`, `README.md`, tests.
 
-- [ ] **Owner:** Kaggle run B: train, then answer the 50 `tune` reports. We check usable answers only.
-- [ ] Freeze the adapter: save its hash in `results/`. Then answer all 580 reports into `data/runs/trained.jsonl`.
+- [ ] **Owner:** Kaggle run B: train, then answer all 580 reports in the same run, to save the owner a step.
+- [ ] Freeze the adapter: save its hash in `results/`. Check usable answers on the 50 `tune` reports before scoring
+  any test report.
 - [ ] Tests: `evaluate` works with and without a trained run; it reports trained minus untrained for each score,
   with a paired 95% interval resampled by `copy_group`.
 - [ ] Score once. Publish the table, the paired differences and the hard cases passed, better or worse.
