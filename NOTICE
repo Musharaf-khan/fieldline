@@ -1,0 +1,5 @@
+Fieldline
+Copyright 2026 Musharaf Khan Pathan
+
+The fine-tuned model is an adapter for Qwen3-1.7B, trained on answers from Qwen3-8B.
+Both are by the Qwen team, Alibaba Cloud, and licensed under Apache 2.0.

@@ -99,3 +99,7 @@ Reports come from [openFDA](https://open.fda.gov/apis/device/event/). They can b
 incomplete or unverified, don't prove a device caused harm, and can't be used as failure
 rates. Not medical advice. More in the [data card](docs/data-card.md) and
 [results](docs/results.md).
+
+## License
+
+[Apache 2.0](LICENSE), for the code and the trained model. FDA reports are public data.
