@@ -110,7 +110,7 @@ dropped); `fieldline train-pack` writes `build/train.zip` with `train.jsonl` and
 
 **Files:** create `docs/model-card.md`; modify `space/app.py`, `space/README.md`, `docs/deploy.md`.
 
-- [ ] Model card: teacher and base, data source and counts, settings, scores, known failures, how the test labels
+- [x] Model card: teacher and base, data source and counts, settings, scores, known failures, how the test labels
   were made, not for medical use.
 - [ ] "Try it" uses the trained model only if it beats the untrained one on usable answers and is not clearly
   worse on any other score.
