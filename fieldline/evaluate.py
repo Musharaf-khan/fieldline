@@ -119,8 +119,10 @@ def outcome_recall(items: list[Item]) -> dict[str, dict]:
     return found
 
 
-def bootstrap(fn: Callable[[list[Item]], float | None], items: list[Item], n: int = ROUNDS) -> Interval | None:
-    """95% interval, drawing whole copy groups so near-identical reports don't look like extra proof."""
+def bootstrap(
+    fn: Callable[[list[Item]], float | None], items: list[Item], n: int = ROUNDS, tail: float = 0.025
+) -> Interval | None:
+    """95% interval by default (`tail` is cut from each end), drawing whole copy groups so near-identical reports don't look like extra proof."""
     value = fn(items)
     if value is None:
         return None
@@ -131,7 +133,7 @@ def bootstrap(fn: Callable[[list[Item]], float | None], items: list[Item], n: in
     rng = random.Random(SEED)
     draws = (fn([i for pool in rng.choices(pools, k=len(pools)) for i in pool]) for _ in range(n))
     results = sorted(d for d in draws if d is not None)
-    low, high = results[int(0.025 * len(results))], results[min(int(0.975 * len(results)), len(results) - 1)]
+    low, high = results[int(tail * len(results))], results[min(int((1 - tail) * len(results)), len(results) - 1)]
     return Interval(value=round(value, 4), low=round(low, 4), high=round(high, 4))
 
 
@@ -152,7 +154,9 @@ class Pair(NamedTuple):
     b: Item
 
 
-def difference(fn: Callable[[list[Item]], float | None], a: list[Item], b: list[Item]) -> Interval | None:
+def difference(
+    fn: Callable[[list[Item]], float | None], a: list[Item], b: list[Item], tail: float = 0.025
+) -> Interval | None:
     """How much better `a` is than `b` on the same reports, drawn together so shared hard reports cancel out."""
     if [i.label.report_id for i in a] != [i.label.report_id for i in b]:
         raise ValueError("Both models must be scored on the same reports.")
@@ -161,7 +165,7 @@ def difference(fn: Callable[[list[Item]], float | None], a: list[Item], b: list[
         x, y = fn([p.a for p in pairs]), fn([p.b for p in pairs])
         return None if x is None or y is None else x - y
 
-    return bootstrap(gap, [Pair(i.group, i, j) for i, j in zip(a, b, strict=True)])
+    return bootstrap(gap, [Pair(i.group, i, j) for i, j in zip(a, b, strict=True)], tail=tail)
 
 
 MEASURES: dict[str, Callable[[list[Item]], float | None]] = {

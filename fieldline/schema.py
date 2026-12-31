@@ -178,6 +178,12 @@ class StatusChange(Strict):
     reason: str
 
 
+class Check(Strict):
+    name: str
+    passed: bool | None  # None: not checked, which never counts as passed
+    detail: str
+
+
 class BoardTask(Strict):
     id: str
     name: str
@@ -188,11 +194,14 @@ class BoardTask(Strict):
     difference: Difference | None
     required_low: float
     valid_rate: float | None
+    checks: list[Check]
     history: list[StatusChange]
 
 
 class Board(Strict):
     sample: bool
+    labels: LabelCounts | None = None
+    warning: str | None = None
     tasks: list[BoardTask]
 
 

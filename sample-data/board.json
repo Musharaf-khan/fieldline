@@ -14,6 +14,38 @@
       },
       "required_low": -0.05,
       "valid_rate": 0.99,
+      "checks": [
+        {
+          "name": "Close to the reference model",
+          "passed": true,
+          "detail": "Could be as low as -3.0 points. Must be above -5."
+        },
+        {
+          "name": "Good enough by itself",
+          "passed": true,
+          "detail": "Scores 96.0%. Needs 95%."
+        },
+        {
+          "name": "Usable answers",
+          "passed": true,
+          "detail": "99.0% usable. Needs 99%."
+        },
+        {
+          "name": "Enough examples",
+          "passed": true,
+          "detail": "Every answer has at least 10 examples."
+        },
+        {
+          "name": "Quotes support the answer",
+          "passed": true,
+          "detail": "97.0% do. Needs 95%."
+        },
+        {
+          "name": "Labels checked by a person",
+          "passed": true,
+          "detail": "200 of 200 were."
+        }
+      ],
       "history": [
         {
           "at": "2027-01-10",
@@ -36,6 +68,38 @@
       },
       "required_low": -0.05,
       "valid_rate": 0.99,
+      "checks": [
+        {
+          "name": "Close to the reference model",
+          "passed": false,
+          "detail": "Could be as low as -9.0 points. Must be above -5."
+        },
+        {
+          "name": "Good enough by itself",
+          "passed": false,
+          "detail": "Scores 80.0%. Needs 85%."
+        },
+        {
+          "name": "Usable answers",
+          "passed": true,
+          "detail": "99.0% usable. Needs 99%."
+        },
+        {
+          "name": "Enough examples",
+          "passed": true,
+          "detail": "Not proven for answers with fewer than 10 examples: Crack (4)."
+        },
+        {
+          "name": "Quotes support the answer",
+          "passed": null,
+          "detail": "Only a person can judge this, and nobody has yet."
+        },
+        {
+          "name": "Labels checked by a person",
+          "passed": true,
+          "detail": "200 of 200 were."
+        }
+      ],
       "history": []
     },
     {
@@ -51,6 +115,38 @@
       },
       "required_low": -0.05,
       "valid_rate": 0.99,
+      "checks": [
+        {
+          "name": "Close to the reference model",
+          "passed": true,
+          "detail": "Could be as low as -4.5 points. Must be above -5."
+        },
+        {
+          "name": "Good enough by itself",
+          "passed": true,
+          "detail": "Scores 91.0%. Needs 90%."
+        },
+        {
+          "name": "Usable answers",
+          "passed": true,
+          "detail": "99.0% usable. Needs 99%."
+        },
+        {
+          "name": "Enough examples",
+          "passed": true,
+          "detail": "Every answer has at least 10 examples."
+        },
+        {
+          "name": "Quotes support the answer",
+          "passed": true,
+          "detail": "96.0% do. Needs 95%."
+        },
+        {
+          "name": "Labels checked by a person",
+          "passed": true,
+          "detail": "200 of 200 were."
+        }
+      ],
       "history": [
         {
           "at": "2027-01-10",
@@ -76,6 +172,38 @@
       "difference": null,
       "required_low": -0.05,
       "valid_rate": null,
+      "checks": [
+        {
+          "name": "Close to the reference model",
+          "passed": null,
+          "detail": "Too few examples to compare."
+        },
+        {
+          "name": "Good enough by itself",
+          "passed": null,
+          "detail": "Too few examples to score."
+        },
+        {
+          "name": "Usable answers",
+          "passed": true,
+          "detail": "99.0% usable. Needs 99%."
+        },
+        {
+          "name": "Enough examples",
+          "passed": false,
+          "detail": "Not proven for answers with fewer than 10 examples: stated (6)."
+        },
+        {
+          "name": "Quotes support the answer",
+          "passed": null,
+          "detail": "Only a person can judge this, and nobody has yet."
+        },
+        {
+          "name": "Labels checked by a person",
+          "passed": true,
+          "detail": "200 of 200 were."
+        }
+      ],
       "history": []
     }
   ]

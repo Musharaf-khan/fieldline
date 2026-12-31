@@ -133,6 +133,12 @@ export interface StatusChange {
   reason: string;
 }
 
+export interface Check {
+  name: string;
+  passed: boolean | null;
+  detail: string;
+}
+
 export interface BoardTask {
   id: string;
   name: string;
@@ -143,11 +149,14 @@ export interface BoardTask {
   difference: Difference | null;
   required_low: number;
   valid_rate: number | null;
+  checks: Check[];
   history: StatusChange[];
 }
 
 export interface Board {
   sample: boolean;
+  labels?: LabelCounts | null;
+  warning?: string | null;
   tasks: BoardTask[];
 }
 

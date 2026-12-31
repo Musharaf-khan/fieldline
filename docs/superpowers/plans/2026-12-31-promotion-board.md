@@ -69,12 +69,12 @@ This is the honest result and the point of the project: the gate stops a model t
 - `promotion.judge(task: str, ours: list[Item], reference: list[Item]) -> tuple[Difference | None, list[Check]]`
 - `promotion.ready(checks: list[Check]) -> bool`: true only if every `passed is True`.
 
-- [ ] Failing tests: `test_every_check_must_pass`, `test_unmeasured_check_blocks`, `test_ai_labels_block`,
+- [x] Failing tests: `test_every_check_must_pass`, `test_unmeasured_check_blocks`, `test_ai_labels_block`,
   `test_limits_are_exact` (floor met at equality; gap of exactly -0.05 fails), `test_five_stated_causes_is_not_enough`,
   `test_near_copies_count_once`, `test_default_interval_is_unchanged` (existing results stay identical).
-- [ ] Implement. Checks in order: close to the 8B model, good enough by itself, valid outputs, enough examples, quotes
+- [x] Implement. Checks in order: close to the 8B model, good enough by itself, valid outputs, enough examples, quotes
   support the answer (always `None` for now), labels checked by a person.
-- [ ] All tests pass. Commit.
+- [x] All tests pass. Commit.
 
 ### Task 2: The commands
 
@@ -83,7 +83,8 @@ This is the honest result and the point of the project: the gate stops a model t
 **Produces:** `promotion.build(paths: Paths) -> Board`; `fieldline board` writes `results/board.json`;
 `fieldline promote TASK --by NAME` appends to `results/decisions.jsonl`; `export` copies the board and sets `features.board`.
 
-- [ ] Failing tests: `test_board_stops_if_labels_changed`, `test_promote_refuses_and_lists_failed_checks` (exit 1, nothing
+- [ ] Build the items in the same order as `evaluate` (dataset order), so the board's limits match the published ones.
+- [ ] Failing tests: `test_board_uses_the_scoring_order`, `test_board_stops_if_labels_changed`, `test_promote_refuses_and_lists_failed_checks` (exit 1, nothing
   written), `test_promote_records_who_and_when` (a made-up project that passes everything), `test_new_model_goes_back_to_shadowing`
   (a decision made for another adapter hash is ignored), `test_export_includes_the_board`.
 - [ ] Implement, then run `fieldline board` once on the real data and compare with the table above. Commit.
