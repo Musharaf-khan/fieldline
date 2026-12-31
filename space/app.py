@@ -10,6 +10,8 @@ from fieldline.extract import build_messages, parse_output
 from run_extract import MODELS, answer_batch
 
 MIN_CHARS, MAX_CHARS = 20, 4000  # the screen has the same limits
+ADAPTER = "musharafkhan/fieldline-qwen3-1.7b"  # our trained weights, added on top of the base model
+ADAPTER_REVISION = "20504b93d2c6e34072c403c6f1d00da37c1692b9"  # holds exactly the weights that were scored
 GPU_SECONDS = 30  # signed-out visitors get 2 minutes of GPU a day, so don't reserve more than needed
 
 
@@ -48,11 +50,14 @@ def main() -> None:
     os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
     import spaces  # must come before torch
     import torch
+    from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    model = MODELS["small"]
-    tokenizer = AutoTokenizer.from_pretrained(model.name, revision=model.revision, padding_side="left")
-    network = AutoModelForCausalLM.from_pretrained(model.name, revision=model.revision, dtype=torch.float16)
+    base = MODELS["small"]
+    tokenizer = AutoTokenizer.from_pretrained(base.name, revision=base.revision, padding_side="left")
+    network = AutoModelForCausalLM.from_pretrained(base.name, revision=base.revision, dtype=torch.float16)
+    # The free GPU isn't attached yet, so load on the CPU first.
+    network = PeftModel.from_pretrained(network, ADAPTER, revision=ADAPTER_REVISION, torch_device="cpu")
     network = network.to("cuda").eval()
 
     @spaces.GPU(duration=GPU_SECONDS)

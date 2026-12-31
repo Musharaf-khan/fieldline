@@ -4,6 +4,7 @@ import json
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -12,6 +13,7 @@ from fieldline.cli import main
 from fieldline.export import write_space
 from fieldline.schema import Extraction
 
+ROOT = Path(__file__).parent.parent
 TEXT = x.EXAMPLES[1][0]
 GOOD = json.dumps(x.EXAMPLES[1][1])
 
@@ -100,3 +102,38 @@ def test_packing_again_removes_old_files(tmp_path):
 def test_the_command_writes_the_folder(tmp_path, capsys):
     assert main(["space-pack", "--out", str(tmp_path / "space")]) == 0
     assert (tmp_path / "space" / "app.py").exists()
+
+
+def test_serves_the_trained_model_that_was_scored(pack):
+    """Start the service with stand-in libraries and record what it loads, and in which order."""
+    code = """
+import json, sys; sys.path.insert(0, sys.argv[1])
+from unittest.mock import MagicMock
+log = MagicMock()
+for name in ("spaces", "torch", "transformers", "peft"):
+    sys.modules[name] = getattr(log, name)
+import app
+app.page = lambda generate: log.page
+app.main()
+def show(call):
+    return [call[0], [a if isinstance(a, str) else "object" for a in call[1]],
+            {k: v for k, v in call[2].items() if isinstance(v, (str, int))}]
+print(json.dumps([show(c) for c in log.mock_calls]))
+"""
+    done = subprocess.run([sys.executable, "-I", "-c", code, str(pack.resolve())], capture_output=True, text=True, cwd=pack)
+    assert done.returncode == 0, done.stderr
+    calls = {name: (args, options) for name, args, options in json.loads(done.stdout)}
+    order = [name for name, _, _ in json.loads(done.stdout)]
+    made = json.loads((ROOT / "results" / "trained-model.json").read_text())
+    for part in ("AutoTokenizer", "AutoModelForCausalLM"):
+        args, options = calls[f"transformers.{part}.from_pretrained"]
+        assert args == [made["base_name"]] and options["revision"] == made["base_revision"]
+    adapter = "peft.PeftModel.from_pretrained"
+    args, options = calls[adapter]
+    assert args == ["object", "musharafkhan/fieldline-qwen3-1.7b"]
+    assert re.fullmatch(r"[0-9a-f]{40}", options["revision"])
+    assert options["torch_device"] == "cpu", "the free GPU is not attached while the service starts"
+    assert calls[f"{adapter}().to"][0] == ["cuda"]
+    assert order.index(adapter) < order.index(f"{adapter}().to") < order.index("page.launch")
+    assert "peft==0.22.0" in (pack / "requirements.txt").read_text().split()
+    assert "musharafkhan/fieldline-qwen3-1.7b" in (pack / "README.md").read_text()
