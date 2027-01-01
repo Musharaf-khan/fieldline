@@ -91,6 +91,8 @@ never change the test labels or train a model without review.
 | `fieldline teacher-pack`, `train-pack` | Pack reports for the large model to answer, then clean its answers for training |
 | `fieldline label` | Label reports, or check AI drafts |
 | `fieldline evaluate` | Score every system. `--ai-labels` uses AI drafts where no person has checked. `--search` scores the search |
+| `fieldline board` | Judge whether the small model has earned each task |
+| `fieldline promote` | Approve it for a task. Refused unless every check passes |
 | `fieldline export` | Write the website files, only if the scores match the current labels and answers |
 
 ## Data

@@ -1,0 +1,196 @@
+{
+  "sample": false,
+  "labels": {
+    "by_hand": 0,
+    "checked": 0,
+    "ai_only": 100
+  },
+  "warning": null,
+  "tasks": [
+    {
+      "id": "problem_codes",
+      "name": "Problem codes",
+      "status": "shadowing",
+      "candidate": "fieldline-qwen3-1.7b",
+      "reference": "Qwen3-8B",
+      "golden_count": 100,
+      "difference": {
+        "value": 0.0037,
+        "low": -0.0599
+      },
+      "required_low": -0.05,
+      "valid_rate": 0.97,
+      "checks": [
+        {
+          "name": "Close to the reference model",
+          "passed": false,
+          "detail": "Could be as low as -6.0 points. Must be above -5."
+        },
+        {
+          "name": "Good enough by itself",
+          "passed": false,
+          "detail": "Scores 60.0%. Needs 85%."
+        },
+        {
+          "name": "Usable answers",
+          "passed": false,
+          "detail": "97.0% usable. Needs 99%."
+        },
+        {
+          "name": "Enough examples",
+          "passed": true,
+          "detail": "Not proven for answers with fewer than 10 examples: Battery Problem (7), Break (7), Excess Flow or Over-Infusion (7), Fluid/Blood Leak (6), No Display/Image (6), Device Alarm System (4), Failure to Calibrate (4), False Alarm (4), Failure to Read Input Signal (3), Communication or Transmission Problem (2), Display Difficult to Read (2), Electrical /Electronic Property Problem (2), Physical Resistance/Sticking (2), Premature Discharge of Battery (2), Circuit Failure (1), Crack (1), Display or Visual Feedback Problem (1)."
+        },
+        {
+          "name": "Quotes support the answer",
+          "passed": null,
+          "detail": "Only a person can judge this, and nobody has yet."
+        },
+        {
+          "name": "Labels checked by a person",
+          "passed": false,
+          "detail": "0 of 100 were."
+        }
+      ],
+      "history": []
+    },
+    {
+      "id": "component",
+      "name": "Component",
+      "status": "shadowing",
+      "candidate": "fieldline-qwen3-1.7b",
+      "reference": "Qwen3-8B",
+      "golden_count": 100,
+      "difference": {
+        "value": -0.06,
+        "low": -0.14
+      },
+      "required_low": -0.05,
+      "valid_rate": 0.97,
+      "checks": [
+        {
+          "name": "Close to the reference model",
+          "passed": false,
+          "detail": "Could be as low as -14.0 points. Must be above -5."
+        },
+        {
+          "name": "Good enough by itself",
+          "passed": false,
+          "detail": "Scores 54.0%. Needs 90%."
+        },
+        {
+          "name": "Usable answers",
+          "passed": false,
+          "detail": "97.0% usable. Needs 99%."
+        },
+        {
+          "name": "Enough examples",
+          "passed": true,
+          "detail": "Not proven for answers with fewer than 10 examples: tubing_set (8), display (7), pump_mechanism (5), sensor (5), door_latch (4), circuit_board (2), keypad (2), other (2), alarm (1), software (1)."
+        },
+        {
+          "name": "Quotes support the answer",
+          "passed": null,
+          "detail": "Only a person can judge this, and nobody has yet."
+        },
+        {
+          "name": "Labels checked by a person",
+          "passed": false,
+          "detail": "0 of 100 were."
+        }
+      ],
+      "history": []
+    },
+    {
+      "id": "outcome",
+      "name": "Patient outcome",
+      "status": "shadowing",
+      "candidate": "fieldline-qwen3-1.7b",
+      "reference": "Qwen3-8B",
+      "golden_count": 100,
+      "difference": {
+        "value": 0.02,
+        "low": -0.03
+      },
+      "required_low": -0.05,
+      "valid_rate": 0.97,
+      "checks": [
+        {
+          "name": "Close to the reference model",
+          "passed": true,
+          "detail": "Could be as low as -3.0 points. Must be above -5."
+        },
+        {
+          "name": "Good enough by itself",
+          "passed": false,
+          "detail": "Scores 84.0%. Needs 95%."
+        },
+        {
+          "name": "Usable answers",
+          "passed": false,
+          "detail": "97.0% usable. Needs 99%."
+        },
+        {
+          "name": "Enough examples",
+          "passed": false,
+          "detail": "Not proven for answers with fewer than 10 examples: injury (9), death (5)."
+        },
+        {
+          "name": "Quotes support the answer",
+          "passed": null,
+          "detail": "Only a person can judge this, and nobody has yet."
+        },
+        {
+          "name": "Labels checked by a person",
+          "passed": false,
+          "detail": "0 of 100 were."
+        }
+      ],
+      "history": []
+    },
+    {
+      "id": "cause",
+      "name": "Cause",
+      "status": "shadowing",
+      "candidate": "fieldline-qwen3-1.7b",
+      "reference": "Qwen3-8B",
+      "golden_count": 100,
+      "difference": null,
+      "required_low": -0.05,
+      "valid_rate": 0.97,
+      "checks": [
+        {
+          "name": "Close to the reference model",
+          "passed": null,
+          "detail": "Too few examples to compare."
+        },
+        {
+          "name": "Good enough by itself",
+          "passed": null,
+          "detail": "Too few examples to score."
+        },
+        {
+          "name": "Usable answers",
+          "passed": false,
+          "detail": "97.0% usable. Needs 99%."
+        },
+        {
+          "name": "Enough examples",
+          "passed": false,
+          "detail": "Not proven for answers with fewer than 10 examples: stated (5)."
+        },
+        {
+          "name": "Quotes support the answer",
+          "passed": null,
+          "detail": "Only a person can judge this, and nobody has yet."
+        },
+        {
+          "name": "Labels checked by a person",
+          "passed": false,
+          "detail": "0 of 100 were."
+        }
+      ],
+      "history": []
+    }
+  ]
+}

@@ -1,10 +1,15 @@
 import json
+import shutil
 
 import pytest
+from test_evaluate import TEXTS, answer, row, train_rows, write
+from test_evaluate import label as plain_label
 
 from fieldline import evaluate as ev
 from fieldline import promotion as p
 from fieldline import schema as s
+from fieldline.cli import main
+from fieldline.extract import PROMPT_VERSION, load_hard_cases
 from fieldline.labels import Label
 
 OUTCOMES = ("no_harm", "injury", "death", "no_patient_involved")
@@ -159,3 +164,164 @@ def test_sample_board_shows_every_kind_of_check():
     names = [p.CLOSE, p.FLOOR, p.VALID, p.EXAMPLES, p.QUOTES, p.LABELS]
     assert all([c.name for c in t.checks] == names for t in board.tasks)
     assert all(p.ready(t.checks) for t in board.tasks if t.status == "promoted")
+
+
+# The commands
+
+
+@pytest.fixture(scope="module")
+def scored(tmp_path_factory):
+    """100 labelled reports. The file order differs from the labelling order, as it does in the real data."""
+    paths = ev.Paths(tmp_path_factory.mktemp("scored"))
+    golden = [row(i, "golden", TEXTS["Crack"], rank=199 - i) for i in range(200)]
+    tune = [row(i, "tune", TEXTS["Crack"], rank=i) for i in range(200, 250)]
+    write(paths.dataset, [r.model_dump_json() for r in golden + tune + train_rows()])
+    outcomes = {i: "death" if i % 5 == 0 else "injury" if i % 5 == 1 else "no_harm" for i in range(200)}
+    write(paths.labels, [plain_label(i, outcome=outcomes[i], cause=i % 2 == 0).model_dump_json() for i in range(100, 200)])
+    ids = [str(i) for i in range(250)] + [c.id for c in load_hard_cases()]
+    for key in ("small", "reference", "trained"):
+        lines = []
+        for i in ids:
+            n = int(i) if i.isdigit() else 0
+            miss = key == "small" and n % 3 == 0 or key == "trained" and n in (110, 160)
+            raw = answer(outcome="not_stated" if miss else outcomes.get(n, "no_harm"), cause="worn" if n % 2 == 0 else None)
+            lines.append(json.dumps({"id": i, "model": key, "revision": f"{key}-1", "prompt_version": PROMPT_VERSION,
+                                     "raw": raw, "latency_ms": 5}))
+        write(paths.runs / f"{key}.jsonl", lines)
+    ev.evaluate(paths)
+    return paths
+
+
+@pytest.fixture
+def project(scored, tmp_path):
+    """Scoring is slow, so it is done once and copied."""
+    shutil.copytree(scored.root, tmp_path / "project")
+    return ev.Paths(tmp_path / "project")
+
+
+@pytest.fixture
+def quotes_reviewed(monkeypatch):
+    """As if a person had also judged the quotes. Nothing in the real project can do this yet."""
+    real = p.judge
+
+    def judge(*args):
+        gap, checks = real(*args)
+        return gap, [c.model_copy(update={"passed": True}) if c.name == p.QUOTES else c for c in checks]
+
+    monkeypatch.setattr(p, "judge", judge)
+
+
+def task(board, name):
+    return next(t for t in board.tasks if t.id == name)
+
+
+def change_run(paths, key, **changes):
+    file = paths.runs / f"{key}.jsonl"
+    write(file, [json.dumps(json.loads(x) | changes) for x in file.read_text().splitlines()])
+    ev.evaluate(paths)
+
+
+def test_board_uses_the_scoring_order(project):
+    ours, reference, _ = p.scored_items(project)
+    assert [x.label.report_id for x in ours] == [str(i) for i in range(100, 200)]
+    saved = json.loads(project.details.read_text())["differences"]["trained_minus_reference"]
+    for name, fn in ev.MEASURES.items():
+        gap = ev.difference(fn, ours, reference)
+        assert (gap.model_dump() if gap else None) == saved[name]
+
+
+def test_board_has_every_task_and_starts_in_shadowing(project):
+    board = p.build(project)
+    assert [t.id for t in board.tasks] == list(p.FLOORS) and not board.sample
+    assert {t.status for t in board.tasks} == {"shadowing"} and all(t.history == [] for t in board.tasks)
+    assert board.labels.by_hand == 100
+    one = task(board, "outcome")
+    assert (one.golden_count, one.valid_rate, one.required_low) == (100, 1, -0.05)
+    assert (one.candidate, one.reference) == ("trained", "reference")
+
+
+@pytest.mark.parametrize("change", ["labels", "answers", "no scores"])
+def test_board_stops_if_labels_changed(project, change):
+    if change == "labels":
+        with project.labels.open("a") as f:
+            f.write(plain_label(5).model_dump_json() + "\n")
+    elif change == "answers":
+        write(project.runs / "trained.jsonl", (project.runs / "trained.jsonl").read_text().splitlines()[:-1])
+    else:
+        project.details.unlink()
+    with pytest.raises((ValueError, OSError), match="fieldline evaluate"):
+        p.build(project)
+
+
+def test_board_needs_a_trained_model(project):
+    (project.runs / "trained.jsonl").unlink()
+    ev.evaluate(project)
+    with pytest.raises(ValueError, match="trained model"):
+        p.build(project)
+
+
+def test_board_keeps_ai_labels_as_ai_labels(project):
+    lines = [json.loads(x) for x in project.labels.read_text().splitlines()]
+    project.labels.unlink()
+    keep = ("report_id", "problem_codes", "component", "outcome", "cause_stated")
+    write(project.labels.with_name("drafts.jsonl"), [json.dumps({k: x[k] for k in keep}) for x in lines])
+    ev.evaluate(project, ai_labels=True)
+    board = p.build(project)
+    assert board.labels.ai_only == 100
+    assert all(check(t.checks, p.LABELS).passed is False for t in board.tasks)
+
+
+def test_promote_refuses_and_lists_failed_checks(project, monkeypatch, capsys):
+    monkeypatch.chdir(project.root)
+    assert main(["promote", "outcome", "--by", "Sam"]) == 1
+    said = capsys.readouterr()
+    assert p.QUOTES in said.err + said.out and p.VALID not in said.err + said.out
+    assert not project.decisions.exists()
+
+
+@pytest.mark.parametrize("name", ["", "   "])
+def test_promote_needs_a_name(project, quotes_reviewed, name):
+    with pytest.raises(ValueError, match="name"):
+        p.promote(project, "outcome", name)
+    assert not project.decisions.exists()
+
+
+def test_promote_records_who_and_when(project, quotes_reviewed):
+    p.promote(project, "outcome", " Sam ")
+    saved = json.loads(project.decisions.read_text())
+    assert saved["by"] == "Sam" and saved["task"] == "outcome" and saved["model"] == "trained-1" and saved["at"]
+    board = p.build(project)
+    assert task(board, "outcome").status == "promoted" and task(board, "component").status == "shadowing"
+    (change,) = task(board, "outcome").history
+    assert (change.from_, change.to) == ("shadowing", "promoted") and "Sam" in change.reason
+    with pytest.raises(ValueError, match="already"):
+        p.promote(project, "outcome", "Sam")
+    assert len(project.decisions.read_text().splitlines()) == 1
+
+
+def test_new_model_goes_back_to_shadowing(project, quotes_reviewed):
+    p.promote(project, "outcome", "Sam")
+    change_run(project, "trained", revision="trained-2")
+    one = task(p.build(project), "outcome")
+    assert one.status == "shadowing"
+    assert [h.to for h in one.history] == ["promoted", "shadowing"] and "new model" in one.history[-1].reason
+    p.promote(project, "outcome", "Sam")
+    assert task(p.build(project), "outcome").status == "promoted"
+
+
+def test_a_promoted_task_that_stops_passing_is_demoted(project, quotes_reviewed):
+    p.promote(project, "outcome", "Sam")
+    change_run(project, "trained", raw=answer(outcome="not_stated"))
+    one = task(p.build(project), "outcome")
+    assert one.status == "demoted" and p.FLOOR in one.history[-1].reason
+    with pytest.raises(ValueError, match=p.FLOOR):
+        p.promote(project, "outcome", "Sam")
+
+
+def test_the_board_command_writes_the_file(project, monkeypatch, capsys):
+    monkeypatch.chdir(project.root)
+    assert main(["board"]) == 0
+    first = project.board.read_text()
+    assert s.Board.model_validate_json(first) == p.build(project)
+    assert "0 of 4" in capsys.readouterr().out
+    assert main(["board"]) == 0 and project.board.read_text() == first

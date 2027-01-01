@@ -34,6 +34,8 @@ class Paths:
         self.metrics = self.root / "results" / "metrics.json"
         self.details = self.root / "results" / "details.json"
         self.attempts = self.root / "results" / "attempts.jsonl"
+        self.board = self.root / "results" / "board.json"
+        self.decisions = self.root / "results" / "decisions.jsonl"
 
 
 @dataclass
@@ -224,15 +226,19 @@ def fingerprint(paths: Paths) -> dict[str, str]:
     return {name: hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else "none" for name, f in files.items()}
 
 
-def evaluate(paths: Paths, group: str = "golden", ai_labels: bool = False) -> Metrics:
-    """Score the golden set and save it, or score the tuning set and only return it.
+class Labelled(NamedTuple):
+    rows: list[DatasetRow]
+    chosen: dict[str, DatasetRow]  # the reports in this group, in file order
+    labels: dict[str, Label]
+    drafts: dict
+    used: list[Label]  # what gets scored, in file order
 
-    `ai_labels` fills gaps with AI drafts nobody has checked. The saved scores say how many.
-    """
+
+def labelled(paths: Paths, group: str = "golden", ai_labels: bool = False) -> Labelled:
+    """The reports and labels behind a set of scores. The board uses this too, so both judge the same reports."""
     rows = [DatasetRow.model_validate_json(x) for x in paths.dataset.open()]
-    train = [r for r in rows if r.split == "train"]
     chosen = {r.id: r for r in rows if r.split == group}
-    if set(chosen) & {r.id for r in train}:
+    if set(chosen) & {r.id for r in rows if r.split == "train"}:
         raise ValueError("A test report is also in the training data. Fix the split before scoring.")
     labels = load_labels(paths.labels)
     drafts = load_drafts(paths.labels.with_name("drafts.jsonl"))
@@ -246,11 +252,30 @@ def evaluate(paths: Paths, group: str = "golden", ai_labels: bool = False) -> Me
         if done < NEEDED:
             raise ValueError(f"{done} of {NEEDED} test reports are labelled. Scores stay hidden until all are done.")
     used = [labels[i] for i in chosen if i in labels and not labels[i].skipped_reason]
+    if not used:
+        raise ValueError("There are no labelled reports to score.")
+    return Labelled(rows, chosen, labels, drafts, used)
+
+
+def saved_metrics(paths: Paths) -> Metrics:
+    """The saved scores, but only if they belong to the labels and answers on disk now."""
+    if not paths.metrics.exists() or not paths.details.exists():
+        raise FileNotFoundError("There are no results yet. Run `fieldline evaluate` first.")
+    if json.loads(paths.details.read_text()).get("made_from") != fingerprint(paths):
+        raise ValueError("Labels or model answers changed after the last scoring. Run `fieldline evaluate` again.")
+    return Metrics.model_validate_json(paths.metrics.read_text())
+
+
+def evaluate(paths: Paths, group: str = "golden", ai_labels: bool = False) -> Metrics:
+    """Score the golden set and save it, or score the tuning set and only return it.
+
+    `ai_labels` fills gaps with AI drafts nobody has checked. The saved scores say how many.
+    """
+    rows, chosen, labels, drafts, used = labelled(paths, group, ai_labels)
+    train = [r for r in rows if r.split == "train"]
     skipped = sum(i in labels and labels[i].skipped_reason is not None for i in chosen)
     checked = [x for x in used if x.source == "checked"]
     changed = sum(x.report_id not in drafts or answers(x) != answers(drafts[x.report_id]) for x in checked)
-    if not used:
-        raise ValueError("There are no labelled reports to score.")
 
     hard = load_hard_cases()
     needed = [x.report_id for x in used] + [c.id for c in hard]

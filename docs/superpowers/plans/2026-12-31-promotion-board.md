@@ -81,13 +81,13 @@ This is the honest result and the point of the project: the gate stops a model t
 **Files:** modify `fieldline/promotion.py`, `fieldline/cli.py`, `fieldline/export.py`; tests in `test_promotion.py`, `test_export.py`.
 
 **Produces:** `promotion.build(paths: Paths) -> Board`; `fieldline board` writes `results/board.json`;
-`fieldline promote TASK --by NAME` appends to `results/decisions.jsonl`; `export` copies the board and sets `features.board`.
+`fieldline promote TASK --by NAME` appends to `results/decisions.jsonl`; `export` builds the board fresh and sets `features.board`.
 
-- [ ] Build the items in the same order as `evaluate` (dataset order), so the board's limits match the published ones.
-- [ ] Failing tests: `test_board_uses_the_scoring_order`, `test_board_stops_if_labels_changed`, `test_promote_refuses_and_lists_failed_checks` (exit 1, nothing
+- [x] Build the items in the same order as `evaluate` (dataset order), so the board's limits match the published ones.
+- [x] Failing tests: `test_board_uses_the_scoring_order`, `test_board_stops_if_labels_changed`, `test_promote_refuses_and_lists_failed_checks` (exit 1, nothing
   written), `test_promote_records_who_and_when` (a made-up project that passes everything), `test_new_model_goes_back_to_shadowing`
   (a decision made for another adapter hash is ignored), `test_export_includes_the_board`.
-- [ ] Implement, then run `fieldline board` once on the real data and compare with the table above. Commit.
+- [x] Implement, then run `fieldline board` once on the real data and compare with the table above. Commit.
 
 ### Task 3: Demotion and the drill
 
@@ -109,6 +109,7 @@ The drill starts from real clean answers by our model, treated as correct for th
 - [ ] Failing tests: `test_sixth_bad_output_demotes_not_fifth`, `test_old_outputs_leave_the_window`,
   `test_well_formed_wrong_answers_pass_the_alarm_but_fail_review`, `test_critical_failure_demotes_at_once`,
   `test_healthy_output_never_demotes`, `test_drill_is_repeatable`.
+- [ ] Fill `Board.warning`: the most bad outputs in any 100 in a row of our model's real answers, against the limit of 5.
 - [ ] Implement with seed 20261227. Commit.
 
 ### Task 4: The Board page

@@ -107,3 +107,17 @@ def test_exporting_again_replaces_the_files_but_never_other_folders(project):
         export_site(project, other, snapshot_date="2026-12-27", models=FakeModels())
     assert (other / "thesis.txt").read_text() == "keep"
     assert sorted(x.name for x in project.root.iterdir() if "part" in x.name) == []
+
+
+def test_export_includes_the_board(project):
+    ids = [str(i) for i in range(306)] + [c.id for c in load_hard_cases()]
+    write_run(project, "trained", ids)
+    with pytest.raises(ValueError, match="fieldline evaluate"):
+        export(project)
+    ev.evaluate(project)
+    out, _ = export(project)
+    assert check_site(out) == 6
+    assert load(out / "config.json")["features"]["board"] is True
+    board = load(out / "board.json")
+    assert board["sample"] is False and len(board["tasks"]) == 4
+    assert all(t["status"] == "shadowing" for t in board["tasks"])

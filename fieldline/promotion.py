@@ -3,15 +3,28 @@
 The limits come from the design and were fixed before any test score existed. Don't loosen them to fit a result.
 """
 
+import json
 from collections import Counter
+from datetime import UTC, datetime
 
-from fieldline.evaluate import MEASURES, Item, difference, valid_output
-from fieldline.schema import Check, Difference
+from fieldline.evaluate import (
+    MEASURES,
+    Item,
+    Paths,
+    difference,
+    labelled,
+    load_run,
+    model_item,
+    saved_metrics,
+    valid_output,
+)
+from fieldline.schema import Board, BoardTask, Check, Difference, StatusChange
 
 MARGIN = -0.05  # the lower limit of (ours minus reference) must be above this
 MIN_VALID = 0.99
 MIN_EXAMPLES = 10
 FLOORS = {"problem_codes": 0.85, "component": 0.90, "outcome": 0.95, "cause": 0.90}
+NAMES = {"problem_codes": "Problem codes", "component": "Component", "outcome": "Patient outcome", "cause": "Cause"}
 MEASURE = {"problem_codes": "problem_codes", "component": "component", "outcome": "outcome", "cause": "cause_stated"}
 # A task can't pass with too few examples of these, however good the average looks.
 MUST_PROVE = {"outcome": ("injury", "death"), "cause": ("stated",)}
@@ -79,3 +92,90 @@ def judge(task: str, ours: list[Item], reference: list[Item]) -> tuple[Differenc
 
 def ready(checks: list[Check]) -> bool:
     return bool(checks) and all(c.passed is True for c in checks)
+
+
+def scored_items(paths: Paths) -> tuple[list[Item], list[Item], dict[str, dict]]:
+    """Our answers and the reference's on exactly the reports behind the saved scores."""
+    metrics = saved_metrics(paths)
+    if not (paths.runs / "trained.jsonl").exists():
+        raise ValueError("There are no answers from our trained model yet, so there is nothing to judge.")
+    data = labelled(paths, ai_labels=bool(metrics.labels and metrics.labels.ai_only))
+    about, items = {}, {}
+    for key in ("trained", "reference"):
+        run = load_run(paths.runs / f"{key}.jsonl", [x.report_id for x in data.used])
+        about[key] = next(iter(run.values()))
+        items[key] = [
+            model_item(x, run[x.report_id]["raw"], data.chosen[x.report_id].narrative, data.chosen[x.report_id].copy_group)
+            for x in data.used
+        ]
+    return items["trained"], items["reference"], about
+
+
+def _decisions(paths: Paths) -> list[dict]:
+    return [json.loads(x) for x in paths.decisions.read_text().splitlines()] if paths.decisions.exists() else []
+
+
+def _history(approvals: list[dict], model: str, checks: list[Check], today: str) -> list[StatusChange]:
+    """People only ever approve. Every step back to the reference model is worked out here, not by hand."""
+    steps: list[tuple[str, str, str]] = []
+    for n, a in enumerate(approvals):
+        if n:
+            steps.append((a["at"][:10], "shadowing", "Our model changed, or stopped passing, after the last approval"))
+        steps.append((a["at"][:10], "promoted", f"Passed every check; approved by {a['by']}"))
+    if approvals and approvals[-1]["model"] != model:
+        steps.append((today, "shadowing", "A new model has to earn it again"))
+    elif approvals and not ready(checks):
+        failed = ", ".join(c.name for c in checks if c.passed is not True)
+        steps.append((today, "demoted", f"No longer passes: {failed}"))
+    before = ["shadowing", *(to for _, to, _ in steps)]
+    return [
+        StatusChange.model_validate({"at": at, "from": old, "to": to, "reason": why})
+        for old, (at, to, why) in zip(before, steps, strict=False)
+    ]
+
+
+def build(paths: Paths) -> Board:
+    metrics = saved_metrics(paths)
+    ours, reference, about = scored_items(paths)
+    decisions = _decisions(paths)
+    tasks = []
+    for task, name in NAMES.items():
+        gap, checks = judge(task, ours, reference)
+        approvals = [d for d in decisions if d["task"] == task]
+        history = _history(approvals, about["trained"]["revision"], checks, metrics.measured_at)
+        tasks.append(BoardTask(
+            id=task, name=name, status=history[-1].to if history else "shadowing",
+            candidate=about["trained"]["model"].split("/")[-1], reference=about["reference"]["model"].split("/")[-1],
+            golden_count=len(ours), difference=gap, required_low=MARGIN, valid_rate=round(valid_output(ours), 4),
+            checks=checks, history=history,
+        ))
+    return Board(sample=False, labels=metrics.labels, tasks=tasks)
+
+
+def promote(paths: Paths, task: str, by: str) -> None:
+    """Record that a person approved a task. Refuses unless every check passes."""
+    by = by.strip()
+    if not by:
+        raise ValueError("Say who approves it: --by NAME. The name is shown on the board.")
+    now = next(t for t in build(paths).tasks if t.id == task)
+    if now.status == "promoted":
+        raise ValueError(f"{now.name} is already promoted.")
+    if not ready(now.checks):
+        failed = "\n".join(f"  {c.name}: {c.detail}" for c in now.checks if c.passed is not True)
+        raise ValueError(f"{now.name} has not earned promotion. Not passed:\n{failed}")
+    entry = {
+        "at": datetime.now(UTC).isoformat(timespec="seconds"), "task": task, "by": by,
+        "model": scored_items(paths)[2]["trained"]["revision"],
+    }
+    with paths.decisions.open("a") as f:
+        f.write(json.dumps(entry) + "\n")
+
+
+def as_text(board: Board) -> str:
+    done = sum(t.status == "promoted" for t in board.tasks)
+    lines = [f"{done} of {len(board.tasks)} tasks promoted."]
+    for t in board.tasks:
+        lines.append(f"\n{t.name}: {t.status}")
+        lines += [f"  {'PASS' if c.passed else 'not checked' if c.passed is None else 'FAIL':<12}{c.name}: {c.detail}"
+                  for c in t.checks]
+    return "\n".join(lines)

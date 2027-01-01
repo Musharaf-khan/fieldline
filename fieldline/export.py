@@ -7,8 +7,9 @@ from pathlib import Path
 
 from fieldline import schema
 from fieldline.dataset import DatasetRow
-from fieldline.evaluate import Paths, fingerprint, load_run
+from fieldline.evaluate import Paths, load_run, saved_metrics
 from fieldline.extract import ROOT, parse_output
+from fieldline.promotion import build as build_board
 from fieldline.search import Index, build_index
 
 SNIPPET = 140
@@ -35,15 +36,6 @@ def check_site(folder: Path) -> int:
     return len(rows)
 
 
-def _checked_metrics(paths: Paths) -> schema.Metrics:
-    """The saved scores, but only if they belong to the labels and answers on disk now."""
-    if not paths.metrics.exists() or not paths.details.exists():
-        raise FileNotFoundError("There are no results yet. Run `fieldline evaluate` first.")
-    if json.loads(paths.details.read_text()).get("made_from") != fingerprint(paths):
-        raise ValueError("Labels or model answers changed after the last scoring. Run `fieldline evaluate` again.")
-    return schema.Metrics.model_validate_json(paths.metrics.read_text())
-
-
 def _download_date(paths: Paths) -> str:
     files = list((paths.root / "data" / "raw").glob("*.json"))
     if not files:
@@ -53,7 +45,9 @@ def _download_date(paths: Paths) -> str:
 
 def export_site(paths: Paths, out: Path, snapshot_date: str | None = None, live_url: str | None = None, models=None) -> int:
     """Write the demo reports with the reference model's answers. Nothing is replaced unless all of it is valid."""
-    metrics = _checked_metrics(paths)
+    metrics = saved_metrics(paths)
+    # Built now, not copied from results/board.json, so the site can never show an old board.
+    board = build_board(paths) if (paths.runs / "trained.jsonl").exists() else None
     if out.exists() and any(out.iterdir()) and not (out / "meta.json").exists():
         raise ValueError(f"{out} is not a Fieldline site folder, so it was left alone.")
     rows = [r for r in map(DatasetRow.model_validate_json, paths.dataset.open()) if r.split == "demo"]
@@ -90,12 +84,14 @@ def export_site(paths: Paths, out: Path, snapshot_date: str | None = None, live_
         database.unlink()  # the site only needs the links
         write("reports.json", listed)
         write("metrics.json", metrics.model_dump())
+        if board:
+            write("board.json", board.model_dump(by_alias=True))
         write("meta.json", schema.Meta(
             sample=False, snapshot_date=snapshot_date or _download_date(paths), report_count=len(rows),
             code_list=list(schema.CODES), components=list(schema.COMPONENTS), outcomes=list(schema.OUTCOMES),
         ).model_dump())
         write("config.json", schema.Config(
-            mode="static", features=schema.Features(board=False, live=bool(live_url)),
+            mode="static", features=schema.Features(board=board is not None, live=bool(live_url)),
             live=schema.Live(kind="gradio" if live_url else "none", url=live_url),
         ).model_dump())
         count = check_site(part)
