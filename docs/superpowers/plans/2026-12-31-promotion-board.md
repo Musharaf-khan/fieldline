@@ -125,8 +125,8 @@ The drill starts from real clean answers by our model, treated as correct for th
 
 ### Task 5: Publish
 
-- [ ] README: a short "Has the small model earned it?" section with a screenshot. `docs/results.md`: the table and the drill.
-- [ ] Rebuild `build/site`; run every test.
+- [x] README: a short "Has the small model earned it?" section with a screenshot. `docs/results.md`: the table and the drill.
+- [x] Rebuild `build/site`; run every test.
 - [ ] **Owner approves**, then update the website and GitHub, and check the public site signed out.
 
 ## Not in this plan

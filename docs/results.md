@@ -57,6 +57,45 @@ Each row compares two models on the same 100 reports, in percentage points with 
 - Deaths (5) and injuries (9) are few, so scores for them are rough. The small model
   found 1 of the 9 injuries before training and 7 after, the same as the reference model.
 
+## Promotion
+
+Made by `fieldline board` on the same 100 reports. Saved in `results/board.json`.
+
+| Check | Problem codes | Component | Outcome | Cause |
+|---|---|---|---|---|
+| Lower limit of the gap to Qwen3-8B, above -5 points | No: -6 | No: -14 | **Yes: -3** | Not checked |
+| Good enough by itself | No: 60%, needs 85% | No: 54%, needs 90% | No: 84%, needs 95% | Not checked |
+| Usable answers, at least 99% | No: 97% | No: 97% | No: 97% | No: 97% |
+| Enough examples | Yes | Yes | No: 9 injuries, 5 deaths | No: 5 causes |
+| A person judged that quotes support the answers | Not checked | Not checked | Not checked | Not checked |
+| A person checked the test labels | No | No | No | No |
+| **Promoted** | **No** | **No** | **No** | **No** |
+
+- The gap is a one-sided 95% limit, so it differs slightly from the two-sided ranges above.
+- The limits come from the [design](superpowers/specs/2026-12-27-fieldline-design.md) and were fixed before any test
+  score existed. One rule was made stricter later, after the scores were known: outcome needs at least 10 injuries and
+  10 deaths. It changed no result.
+- "Enough examples" passes for codes and components even though many rarer ones have fewer than 10. The board names them.
+- Qwen3-8B misses the same score targets: 60%, 60% and 82%.
+- **The alarm is stricter than our model.** More than 5 bad answers in 100 demotes a task. In its worst stretch of 100,
+  our model gave 10 that were unusable or misquoted the report.
+
+### The drill
+
+Made by `fieldline drill`. **Simulated:** it takes 500 good answers from our model, treats them as correct, and damages
+some after the first 100. It says nothing about accuracy. Saved in `results/drill.json`.
+
+| Damage | Answers damaged | Caught by |
+|---|---|---|
+| None | 0 | No false alarm |
+| Broken answers, 1 in 4 | 100 | Alarm, at answer 124 |
+| Made-up quotes, 1 in 4 | 100 | Alarm, at answer 124 |
+| Wrong patient outcome in the right format, 1 in 4 | 100 | Review, at answer 500. One review catches this 91% of the time |
+| The same, 1 in 10 | 40 | **Nothing.** One review catches this 9% of the time |
+
+The review scores 50 random answers and demotes only if at least 7 are wrong. Catching rarer mistakes needs bigger or
+more frequent reviews.
+
 ## Search
 
 Made by `fieldline evaluate --search` on 5,083 reports that are not in the

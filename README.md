@@ -3,8 +3,9 @@
 Turns messy FDA infusion pump reports into structured records, with an exact
 quote from the report behind each answer.
 
-**[Open the live site](https://huggingface.co/spaces/musharafkhan/fieldline)**: 300 real reports, the results, and a
-"Try it" page that runs our [trained model](https://huggingface.co/musharafkhan/fieldline-qwen3-1.7b). Free hosting allows each visitor only a few live runs; the saved reports always work.
+**[Open the live site](https://huggingface.co/spaces/musharafkhan/fieldline)**: 300 real reports, the results, a promotion
+board, and a "Try it" page that runs our [trained model](https://huggingface.co/musharafkhan/fieldline-qwen3-1.7b). Free
+hosting allows each visitor only a few live runs; the rest always works.
 
 ![A report beside its extracted record, with quotes underlined in the text](docs/images/report.png)
 
@@ -31,6 +32,26 @@ after an infusion, and never says the pump malfunctioned. The reference model st
 reported "Excess Flow or Over-Infusion". On 30 made-up tricky reports, the trained model
 passes 17, the reference model 14 and the untrained model 6. More in [results](docs/results.md).
 
+## Has the small model earned it?
+
+Not yet, and the project says so itself. Before any model was scored, we fixed what the small model must prove before it
+takes over a task from the 8B model. On average scores it looks ready. **The board promotes 0 of 4 tasks.**
+
+![The promotion board: four tasks, none promoted, each with the checks it passed and failed](docs/images/board.png)
+
+Patient outcome comes closest. It is close enough to the 8B model, but scores 84% where 95% is needed, and only 97% of
+answers are usable where 99% is needed. The 8B model misses the same score targets.
+
+**We also test the safety checks.** A simulated drill damages good answers on purpose:
+
+| Damage | What happened |
+|---|---|
+| Broken answers or made-up quotes, 1 in 4 | The automatic alarm caught them at the 6th bad answer |
+| Wrong answers that look right, 1 in 4 | The alarm saw nothing. A review of 50 random answers caught them |
+| Wrong answers that look right, 1 in 10 | **Not caught.** One review finds this 9% of the time |
+
+All the rules and results: [promotion](docs/results.md#promotion).
+
 ## How it works
 
 1. **Data:** 24,333 public FDA reports, cleaned, with near-copies grouped so none appears
@@ -43,11 +64,10 @@ passes 17, the reference model 14 and the untrained model 6. More in [results](d
 4. **Evaluation:** one command scores every system. The site can't be built if the labels
    or answers changed after scoring.
 5. **Review:** people approve or correct records on screen.
-
 6. **Training:** the large model answers older reports, code drops doubtful answers, and the small model learns from
    the rest with LoRA.
-
-**Next:** let the small model take over a task only after it proves it matches the larger one.
+7. **Promotion:** six checks decide whether the small model may take over a task. A person approves it, and bad answers
+   undo it automatically.
 
 ## Run it on your computer
 
