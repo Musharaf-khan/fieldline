@@ -35,6 +35,7 @@ class Paths:
         self.details = self.root / "results" / "details.json"
         self.attempts = self.root / "results" / "attempts.jsonl"
         self.board = self.root / "results" / "board.json"
+        self.drill = self.root / "results" / "drill.json"
         self.decisions = self.root / "results" / "decisions.jsonl"
 
 

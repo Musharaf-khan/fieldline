@@ -39,6 +39,7 @@ def main(argv: list[str] | None = None) -> int:
     find = commands.add_parser("index", help="build the search index")
     find.add_argument("--data", type=Path, default=Path("data"))
     commands.add_parser("board", help="judge whether our model has earned each task, and save it")
+    commands.add_parser("drill", help="simulate bad answers and show which safety check catches them")
     promote = commands.add_parser("promote", help="approve our model for a task; refused unless every check passes")
     promote.add_argument("task", choices=("problem_codes", "component", "outcome", "cause"))
     promote.add_argument("--by", required=True, help="your name, shown publicly on the board")
@@ -92,6 +93,14 @@ def main(argv: list[str] | None = None) -> int:
             from fieldline.evaluate import Paths
 
             print(f"Wrote {export_site(Paths(), args.out, live_url=args.live_url)} reports to {args.out}")
+            return 0
+        if args.command == "drill":
+            from fieldline import drill
+            from fieldline.evaluate import Paths
+
+            result = drill.build(Paths())
+            Paths().drill.write_text(json.dumps(result.model_dump(), indent=2) + "\n")
+            print(drill.as_text(result))
             return 0
         if args.command in ("board", "promote"):
             from fieldline import promotion

@@ -325,3 +325,13 @@ def test_the_board_command_writes_the_file(project, monkeypatch, capsys):
     assert s.Board.model_validate_json(first) == p.build(project)
     assert "0 of 4" in capsys.readouterr().out
     assert main(["board"]) == 0 and project.board.read_text() == first
+
+
+def test_board_warns_when_normal_answers_would_trip_the_alarm(project):
+    assert p.build(project).warning is None
+    lines = [json.loads(x) for x in (project.runs / "trained.jsonl").read_text().splitlines()]
+    for x in lines[100:107]:  # next to each other when sorted by date, then id
+        x["raw"] = "broken {"
+    write(project.runs / "trained.jsonl", [json.dumps(x) for x in lines])
+    ev.evaluate(project)
+    assert "7 bad answers in 100" in p.build(project).warning

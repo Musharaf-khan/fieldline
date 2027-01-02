@@ -205,6 +205,29 @@ class Board(Strict):
     tasks: list[BoardTask]
 
 
+class DrillRun(Strict):
+    id: str
+    name: str
+    answers: int
+    fault_starts: int | None
+    injected: int
+    seen_by_alarm: int
+    caught_by: Literal["alarm", "review"] | None
+    caught_at: int | None
+    bad_at_catch: int | None
+    reason: str | None
+    catch_chance: float | None  # how often one review would catch it, for faults the alarm can't see
+
+
+class Drill(Strict):
+    """Always simulated, so `sample` can't be false."""
+
+    sample: Literal[True]
+    task: str
+    review_fails_at: int
+    runs: list[DrillRun]
+
+
 class Features(Strict):
     board: bool
     live: bool

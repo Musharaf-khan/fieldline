@@ -92,6 +92,7 @@ never change the test labels or train a model without review.
 | `fieldline label` | Label reports, or check AI drafts |
 | `fieldline evaluate` | Score every system. `--ai-labels` uses AI drafts where no person has checked. `--search` scores the search |
 | `fieldline board` | Judge whether the small model has earned each task |
+| `fieldline drill` | Simulate bad answers and show which safety check catches them |
 | `fieldline promote` | Approve it for a task. Refused unless every check passes |
 | `fieldline export` | Write the website files, only if the scores match the current labels and answers |
 

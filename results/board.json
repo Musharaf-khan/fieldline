@@ -5,7 +5,7 @@
     "checked": 0,
     "ai_only": 100
   },
-  "warning": null,
+  "warning": "Our model's normal answers reach 10 bad answers in 100 in a row, and more than 5 demotes. So even a promoted task would soon be demoted.",
   "tasks": [
     {
       "id": "problem_codes",

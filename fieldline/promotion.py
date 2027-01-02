@@ -7,6 +7,7 @@ import json
 from collections import Counter
 from datetime import UTC, datetime
 
+from fieldline.dataset import DatasetRow
 from fieldline.evaluate import (
     MEASURES,
     Item,
@@ -18,6 +19,8 @@ from fieldline.evaluate import (
     saved_metrics,
     valid_output,
 )
+from fieldline.extract import parse_output
+from fieldline.monitor import MAX_BAD, WINDOW, worst_stretch
 from fieldline.schema import Board, BoardTask, Check, Difference, StatusChange
 
 MARGIN = -0.05  # the lower limit of (ours minus reference) must be above this
@@ -134,6 +137,20 @@ def _history(approvals: list[dict], model: str, checks: list[Check], today: str)
     ]
 
 
+def _warning(paths: Paths) -> str | None:
+    """Would our model's normal answers set off the alarm? Uses every report it has answered, oldest first."""
+    run = load_run(paths.runs / "trained.jsonl", [])
+    rows = [r for r in map(DatasetRow.model_validate_json, paths.dataset.open()) if r.id in run]
+    rows.sort(key=lambda r: (r.date_received, r.id))
+    worst = worst_stretch(parse_output(run[r.id]["raw"], r.narrative) for r in rows)
+    if worst <= MAX_BAD:
+        return None
+    return (
+        f"Our model's normal answers reach {worst} bad answers in {WINDOW} in a row, and more than {MAX_BAD} demotes. "
+        "So even a promoted task would soon be demoted."
+    )
+
+
 def build(paths: Paths) -> Board:
     metrics = saved_metrics(paths)
     ours, reference, about = scored_items(paths)
@@ -149,7 +166,7 @@ def build(paths: Paths) -> Board:
             golden_count=len(ours), difference=gap, required_low=MARGIN, valid_rate=round(valid_output(ours), 4),
             checks=checks, history=history,
         ))
-    return Board(sample=False, labels=metrics.labels, tasks=tasks)
+    return Board(sample=False, labels=metrics.labels, warning=_warning(paths), tasks=tasks)
 
 
 def promote(paths: Paths, task: str, by: str) -> None:
@@ -178,4 +195,6 @@ def as_text(board: Board) -> str:
         lines.append(f"\n{t.name}: {t.status}")
         lines += [f"  {'PASS' if c.passed else 'not checked' if c.passed is None else 'FAIL':<12}{c.name}: {c.detail}"
                   for c in t.checks]
+    if board.warning:
+        lines.append(f"\nWarning: {board.warning}")
     return "\n".join(lines)

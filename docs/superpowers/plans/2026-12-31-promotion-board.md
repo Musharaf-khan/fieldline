@@ -104,13 +104,14 @@ The drill starts from real clean answers by our model, treated as correct for th
 |---|---|
 | Broken JSON | Alarm at the 6th bad output |
 | Quotes that aren't in the report | Alarm at the 6th bad output |
-| Wrong outcome in perfect format | **The alarm stays silent.** Only the review of 50 answers catches it |
+| Wrong outcome in perfect format, 1 in 4 | **The alarm stays silent.** Only the review of 50 answers catches it, 91% of the time |
+| The same, 1 in 10 | Usually missed: one review catches it 9% of the time |
 
-- [ ] Failing tests: `test_sixth_bad_output_demotes_not_fifth`, `test_old_outputs_leave_the_window`,
+- [x] Failing tests: `test_sixth_bad_output_demotes_not_fifth`, `test_old_outputs_leave_the_window`,
   `test_well_formed_wrong_answers_pass_the_alarm_but_fail_review`, `test_critical_failure_demotes_at_once`,
   `test_healthy_output_never_demotes`, `test_drill_is_repeatable`.
-- [ ] Fill `Board.warning`: the most bad outputs in any 100 in a row of our model's real answers, against the limit of 5.
-- [ ] Implement with seed 20261227. Commit.
+- [x] Fill `Board.warning`: the most bad outputs in any 100 in a row of our model's real answers, against the limit of 5.
+- [x] Implement with seed 20261227. Commit.
 
 ### Task 4: The Board page
 
@@ -118,7 +119,7 @@ The drill starts from real clean answers by our model, treated as correct for th
 
 - [ ] Failing tests: each card lists its checks as Passed, Not passed or Not checked, in words as well as colour; the axis
   fits a -14 point limit; "test reports" replaces "reviewed reports", with the same AI-label notice as Results;
-  "Inject bad data" shows the drill's steps and is marked "Simulated"; no sideways scroll at 360 px; keyboard only works.
+  the export includes `drill.json`; the rarely wrong run is shown as missed, not hidden; "Inject bad data" shows the drill's steps and is marked "Simulated"; no sideways scroll at 360 px; keyboard only works.
 - [ ] Top line in plain words, for example: "0 of 4 tasks have earned promotion. The 8B model still answers them."
 - [ ] Implement, check at 360 and 1280 px in light and dark. Commit.
 
