@@ -87,7 +87,7 @@ def create_site_app(site: Path, corrections: Path, ui: Path | None = None, model
     models = models or search.Models(offline=local_only)
 
     files = {n: json.loads((site / f"{n}.json").read_text())
-             for n in ("config", "meta", "metrics", "reports", "board") if (site / f"{n}.json").exists()}
+             for n in ("config", "meta", "metrics", "reports", "board", "drill") if (site / f"{n}.json").exists()}
     details = {r["id"]: json.loads((site / "reports" / f"{r['id']}.json").read_text()) for r in files["reports"]}
     files["config"] = {
         "mode": "local", "features": {"board": files["config"]["features"]["board"], "live": bool(model_url)},

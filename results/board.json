@@ -5,7 +5,7 @@
     "checked": 0,
     "ai_only": 100
   },
-  "warning": "Our model's normal answers reach 10 bad answers in 100 in a row, and more than 5 demotes. So even a promoted task would soon be demoted.",
+  "warning": "In its worst stretch of 100 answers, our model gave 10 that were unusable or misquoted the report. More than 5 demotes a task, so even a promoted one would soon lose its place.",
   "tasks": [
     {
       "id": "problem_codes",
@@ -86,7 +86,7 @@
         {
           "name": "Enough examples",
           "passed": true,
-          "detail": "Not proven for answers with fewer than 10 examples: tubing_set (8), display (7), pump_mechanism (5), sensor (5), door_latch (4), circuit_board (2), keypad (2), other (2), alarm (1), software (1)."
+          "detail": "Not proven for answers with fewer than 10 examples: tubing set (8), display (7), pump mechanism (5), sensor (5), door latch (4), circuit board (2), keypad (2), other (2), alarm (1), software (1)."
         },
         {
           "name": "Quotes support the answer",

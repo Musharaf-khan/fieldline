@@ -118,6 +118,25 @@ def test_export_includes_the_board(project):
     out, _ = export(project)
     assert check_site(out) == 6
     assert load(out / "config.json")["features"]["board"] is True
+    assert not (out / "drill.json").exists(), "too few answers for a drill"
     board = load(out / "board.json")
     assert board["sample"] is False and len(board["tasks"]) == 4
     assert all(t["status"] == "shadowing" for t in board["tasks"])
+
+
+def test_export_includes_the_drill_when_there_are_enough_answers(tmp_path):
+    p = ev.Paths(tmp_path)
+    rows = [row(i, "golden", TEXTS["Crack"], rank=i) for i in range(100)]
+    rows += [row(i, "demo", f"THE CASE WAS CRACKED ON UNIT {i}") for i in range(300, 306)]
+    rows += [row(i, "tune", TEXTS["Crack"]) for i in range(1000, 1400)]
+    write(p.dataset, [r.model_dump_json() for r in rows + train_rows()])
+    write(p.labels, [label(i).model_dump_json() for i in range(100)])
+    for key in ("small", "reference", "trained"):
+        write_run(p, key, [r.id for r in rows] + [c.id for c in load_hard_cases()], raw=answer(quote="CRACKED"))
+    ev.evaluate(p)
+    out, _ = export(p)
+    drill = load(out / "drill.json")
+    assert drill["sample"] is True and len(drill["runs"]) == 5
+    (out / "drill.json").write_text(json.dumps(drill | {"sample": False}))
+    with pytest.raises(ValueError):
+        check_site(out)

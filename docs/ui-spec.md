@@ -24,6 +24,7 @@ All files are under `./data/`. The local API serves the same paths.
 | `reports/{id}.json` | One full report |
 | `metrics.json` | Scores per system |
 | `board.json` | Task status and history. Fetch only when `features.board` is true |
+| `drill.json` | The simulated drill. Optional: without it the board hides that part |
 
 Rules:
 - `null` for a component or cause means "Not stated". Outcome uses `not_stated`.
@@ -83,9 +84,12 @@ Rules:
 ## 5. Board (`#/board`)
 
 - One card per task: name, status (Shadowing, Promoted, Demoted), score difference and
-  its lower limit on a line with the required limit (-5 points) marked, valid output rate, history.
+  its lower limit on a line with the required limit (-5 points) marked, every check as Passed, Not passed
+  or Not checked with its reason, history. All cards share one scale, which grows to fit the data.
 - `difference: null`: "Not enough data yet".
 - One sentence: "A small model takes over a task only after proving it matches the larger one."
+- Top line: how many tasks were earned and which model answers the rest. Then the label notice and `warning`.
+- "Inject bad data" plays `drill.json`, always marked "Simulated". A fault nobody caught is shown as "Not caught".
 - Status is always shown in words, not only color.
 
 ## Quality bar

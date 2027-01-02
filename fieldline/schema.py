@@ -209,6 +209,7 @@ class DrillRun(Strict):
     id: str
     name: str
     answers: int
+    every: int | None  # one answer in this many is damaged
     fault_starts: int | None
     injected: int
     seen_by_alarm: int

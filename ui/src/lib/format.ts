@@ -1,4 +1,4 @@
-import type { Interval, ReviewStatus, TaskStatus } from "./types";
+import type { Interval, LabelCounts, ReviewStatus, TaskStatus } from "./types";
 
 export function formatCodeOrSnake(value: string | null | undefined): string {
   if (value === null || value === undefined || value === "") {
@@ -46,4 +46,16 @@ export function formatPoints(ratio: number): string {
 
 export function intervalsOverlap(a: Interval, b: Interval): boolean {
   return a.low <= b.high && b.low <= a.high;
+}
+
+export function describeLabels({ by_hand, checked, ai_only }: LabelCounts): string {
+  if (by_hand + checked === 0) {
+    return "An AI wrote the test labels, and no person has checked them yet. Treat these scores as provisional.";
+  }
+  const parts = [
+    by_hand > 0 ? `${by_hand} labelled by a person` : "",
+    checked > 0 ? `${checked} drafted by AI and checked by a person` : "",
+    ai_only > 0 ? `${ai_only} labelled by AI only` : "",
+  ].filter(Boolean);
+  return `Test labels: ${parts.join(", ")}.`;
 }

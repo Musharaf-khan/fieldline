@@ -2,6 +2,7 @@ import type {
   Board,
   Config,
   Correction,
+  Drill,
   Meta,
   Metrics,
   ReportDetail,
@@ -39,6 +40,10 @@ export function loadMetrics(signal?: AbortSignal): Promise<Metrics> {
 
 export function loadBoard(signal?: AbortSignal): Promise<Board> {
   return fetchJson<Board>("./data/board.json", signal);
+}
+
+export function loadDrill(signal?: AbortSignal): Promise<Drill> {
+  return fetchJson<Drill>("./data/drill.json", signal);
 }
 
 export function searchReportsByMeaning(query: string, signal?: AbortSignal): Promise<SearchHit[]> {

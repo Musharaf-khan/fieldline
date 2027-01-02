@@ -46,7 +46,7 @@ def examples(task: str, items: list[Item]) -> Counter[str]:
     if task == "problem_codes":
         return Counter(code for x in labels for code in x.problem_codes)
     if task == "component":
-        return Counter(x.component or "not stated" for x in labels)
+        return Counter((x.component or "not stated").replace("_", " ") for x in labels)
     if task == "outcome":
         return Counter(x.outcome for x in labels)
     return Counter("stated" if x.cause_stated else "not stated" for x in labels)
@@ -146,8 +146,8 @@ def _warning(paths: Paths) -> str | None:
     if worst <= MAX_BAD:
         return None
     return (
-        f"Our model's normal answers reach {worst} bad answers in {WINDOW} in a row, and more than {MAX_BAD} demotes. "
-        "So even a promoted task would soon be demoted."
+        f"In its worst stretch of {WINDOW} answers, our model gave {worst} that were unusable or misquoted the report. "
+        f"More than {MAX_BAD} demotes a task, so even a promoted one would soon lose its place."
     )
 
 

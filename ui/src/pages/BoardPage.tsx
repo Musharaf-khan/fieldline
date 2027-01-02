@@ -1,20 +1,38 @@
 import { useCallback, useEffect, useState } from "react";
 import { EmptyState, ErrorState, LoadingState } from "../components/StateBox";
-import { loadBoard } from "../lib/api";
-import { formatPercent, formatPoints, formatTaskStatus } from "../lib/format";
-import type { Board, Config, TaskStatus } from "../lib/types";
+import { Drill } from "../components/Drill";
+import { loadBoard, loadDrill } from "../lib/api";
+import { describeLabels, formatPoints, formatTaskStatus } from "../lib/format";
+import type { Board, Check, Config, Drill as DrillData, TaskStatus } from "../lib/types";
 
 interface BoardPageProps {
   config: Config;
   onSampleFlag: (source: string, isSample: boolean) => void;
 }
 
-const AXIS_MIN = -0.12;
-const AXIS_MAX = 0.08;
+/** One scale for every card, so they can be compared. It grows in steps of 2 points to fit the data. */
+function axisFor(board: Board): { min: number; max: number } {
+  const gaps = board.tasks.flatMap((task) => (task.difference ? [task.difference] : []));
+  return {
+    min: Math.min(-0.12, ...gaps.map((gap) => Math.floor((gap.low - 0.01) * 50) / 50)),
+    max: Math.max(0.08, ...gaps.map((gap) => Math.ceil((gap.value + 0.01) * 50) / 50)),
+  };
+}
 
-function toPercent(value: number): number {
-  const clamped = Math.max(AXIS_MIN, Math.min(AXIS_MAX, value));
-  return ((clamped - AXIS_MIN) / (AXIS_MAX - AXIS_MIN)) * 100;
+function summarize(board: Board): string {
+  const total = board.tasks.length;
+  const earned = board.tasks.filter((task) => task.status === "promoted").length;
+  const reference = board.tasks[0]?.reference ?? "The larger model";
+  if (earned === total) return `All ${total} tasks have earned promotion.`;
+  const rest = earned === 0 ? "them all" : "the rest";
+  return `${earned} of ${total} tasks ${earned === 1 ? "has" : "have"} earned promotion. ${reference} still answers ${rest}.`;
+}
+
+function checkWord(check: Check): { word: string; style: string } {
+  if (check.passed === null) return { word: "Not checked", style: "badge badge-warn" };
+  return check.passed
+    ? { word: "Passed", style: "badge badge-ok" }
+    : { word: "Not passed", style: "badge badge-bad" };
 }
 
 function taskBadgeClass(status: TaskStatus): string {
@@ -25,6 +43,7 @@ function taskBadgeClass(status: TaskStatus): string {
 
 export function BoardPage({ config, onSampleFlag }: BoardPageProps) {
   const [board, setBoard] = useState<Board | null>(null);
+  const [drill, setDrill] = useState<DrillData | null>(null);
   const [loading, setLoading] = useState(config.features.board);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,6 +52,10 @@ export function BoardPage({ config, onSampleFlag }: BoardPageProps) {
       if (!config.features.board) return;
       setLoading(true);
       setError(null);
+      // The drill is an extra: without its file, the board still works.
+      loadDrill(signal)
+        .then(setDrill)
+        .catch(() => undefined);
       loadBoard(signal)
         .then((data) => {
           setBoard(data);
@@ -84,15 +107,31 @@ export function BoardPage({ config, onSampleFlag }: BoardPageProps) {
     return <EmptyState message="No tasks are listed on the board yet." />;
   }
 
+  const axis = axisFor(board);
+  const toPercent = (value: number) => ((value - axis.min) / (axis.max - axis.min)) * 100;
+
   return (
     <div className="stack-md">
       <div className="page-header">
         <h1 className="page-title">Board</h1>
       </div>
 
+      <p className="board-summary">{summarize(board)}</p>
       <p className="muted" style={{ margin: 0 }}>
-        A small model takes over a task only after proving it matches the larger one.
+        A small model takes over a task only after proving it matches the larger one. It must pass every check, and then
+        a person must approve it.
       </p>
+
+      {board.labels && (
+        <div className="notice notice-warn" role="note">
+          {describeLabels(board.labels)}
+        </div>
+      )}
+      {board.warning && (
+        <div className="notice notice-bad" role="note">
+          {board.warning}
+        </div>
+      )}
 
       <div className="board-grid">
         {board.tasks.map((task) => {
@@ -108,7 +147,7 @@ export function BoardPage({ config, onSampleFlag }: BoardPageProps) {
               </div>
 
               <div className="small muted">
-                {task.candidate} vs. {task.reference} ({task.golden_count} reviewed reports)
+                {task.candidate} vs. {task.reference} ({task.golden_count} test reports)
               </div>
 
               {task.difference === null ? (
@@ -151,7 +190,7 @@ export function BoardPage({ config, onSampleFlag }: BoardPageProps) {
                     />
                   </div>
                   <div className="diff-scale mono">
-                    <span className="diff-scale-label diff-scale-start">-12</span>
+                    <span className="diff-scale-label diff-scale-start">{Math.round(axis.min * 100)}</span>
                     <span
                       className="diff-scale-label"
                       style={{ left: `${reqPos}%` }}
@@ -164,17 +203,32 @@ export function BoardPage({ config, onSampleFlag }: BoardPageProps) {
                     >
                       0
                     </span>
-                    <span className="diff-scale-label diff-scale-end">+8</span>
+                    <span className="diff-scale-label diff-scale-end">+{Math.round(axis.max * 100)}</span>
                   </div>
                 </div>
               )}
 
-              <div className="small">
-                Valid output rate:{" "}
-                <strong>
-                  {task.valid_rate === null ? "Not enough data yet" : formatPercent(task.valid_rate)}
-                </strong>
-              </div>
+              <ul className="check-list">
+                {task.checks.map((check) => {
+                  const { word, style } = checkWord(check);
+                  return (
+                    <li key={check.name}>
+                      <div className="check-head">
+                        <span>{check.name}</span>
+                        <span className={style}>{word}</span>
+                      </div>
+                      {check.detail.length > 110 ? (
+                        <details className="small muted">
+                          <summary>Some answers have too few examples</summary>
+                          {check.detail}
+                        </details>
+                      ) : (
+                        <div className="small muted">{check.detail}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
 
               <div className="stack-sm">
                 <span className="meta-label">History</span>
@@ -187,7 +241,7 @@ export function BoardPage({ config, onSampleFlag }: BoardPageProps) {
                     {task.history.map((entry, idx) => (
                       <li key={`${entry.at}-${idx}`}>
                         <span className="mono">{entry.at}</span>: {formatTaskStatus(entry.from)}{" "}
-                        to {formatTaskStatus(entry.to)} — {entry.reason}
+                        to {formatTaskStatus(entry.to)}. {entry.reason}
                       </li>
                     ))}
                   </ul>
@@ -197,6 +251,8 @@ export function BoardPage({ config, onSampleFlag }: BoardPageProps) {
           );
         })}
       </div>
+
+      {drill && <Drill drill={drill} reference={board.tasks[0]?.reference ?? "the larger model"} />}
     </div>
   );
 }

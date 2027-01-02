@@ -23,7 +23,7 @@ def client(tmp_path, env=None, transport=None, site=SAMPLE, ui=None):
 
 def test_data_files_are_served(tmp_path):
     c = client(tmp_path)
-    for name in ("meta.json", "metrics.json", "board.json"):
+    for name in ("meta.json", "metrics.json", "board.json", "drill.json"):
         assert c.get(f"/data/{name}").json() == json.loads((SAMPLE / name).read_text())
     assert len(c.get("/data/reports.json").json()) == 9
     assert c.get("/data/reports/2393516.json").json()["report_number"] == "6000001-2011-43043"

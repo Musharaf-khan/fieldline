@@ -117,11 +117,11 @@ The drill starts from real clean answers by our model, treated as correct for th
 
 **Files:** modify `ui/src/pages/BoardPage.tsx`, `ui/src/lib/{types,api}.ts`, `ui/src/index.css`, `docs/ui-spec.md`; tests in `ui/tests/`.
 
-- [ ] Failing tests: each card lists its checks as Passed, Not passed or Not checked, in words as well as colour; the axis
+- [x] Failing tests: each card lists its checks as Passed, Not passed or Not checked, in words as well as colour; the axis
   fits a -14 point limit; "test reports" replaces "reviewed reports", with the same AI-label notice as Results;
   the export includes `drill.json`; the rarely wrong run is shown as missed, not hidden; "Inject bad data" shows the drill's steps and is marked "Simulated"; no sideways scroll at 360 px; keyboard only works.
-- [ ] Top line in plain words, for example: "0 of 4 tasks have earned promotion. The 8B model still answers them."
-- [ ] Implement, check at 360 and 1280 px in light and dark. Commit.
+- [x] Top line in plain words, for example: "0 of 4 tasks have earned promotion. The 8B model still answers them."
+- [x] Implement, check at 360 and 1280 px in light and dark. Commit.
 
 ### Task 5: Publish
 

@@ -1,0 +1,77 @@
+{
+  "sample": true,
+  "task": "outcome",
+  "review_fails_at": 7,
+  "runs": [
+    {
+      "id": "healthy",
+      "name": "No fault",
+      "answers": 500,
+      "every": null,
+      "fault_starts": null,
+      "injected": 0,
+      "seen_by_alarm": 0,
+      "caught_by": null,
+      "caught_at": null,
+      "bad_at_catch": null,
+      "reason": null,
+      "catch_chance": null
+    },
+    {
+      "id": "broken",
+      "name": "Broken answers",
+      "answers": 500,
+      "every": 4,
+      "fault_starts": 104,
+      "injected": 100,
+      "seen_by_alarm": 100,
+      "caught_by": "alarm",
+      "caught_at": 124,
+      "bad_at_catch": 6,
+      "reason": "6 of the latest 100 answers were unusable or misquoted the report",
+      "catch_chance": null
+    },
+    {
+      "id": "misquoted",
+      "name": "Made-up quotes",
+      "answers": 500,
+      "every": 4,
+      "fault_starts": 104,
+      "injected": 100,
+      "seen_by_alarm": 100,
+      "caught_by": "alarm",
+      "caught_at": 124,
+      "bad_at_catch": 6,
+      "reason": "6 of the latest 100 answers were unusable or misquoted the report",
+      "catch_chance": null
+    },
+    {
+      "id": "wrong",
+      "name": "Wrong answers that look right",
+      "answers": 500,
+      "every": 4,
+      "fault_starts": 104,
+      "injected": 100,
+      "seen_by_alarm": 0,
+      "caught_by": "review",
+      "caught_at": 500,
+      "bad_at_catch": 0,
+      "reason": "A review of 50 answers scored 78%, at best 88%. Needs 95%",
+      "catch_chance": 0.9085
+    },
+    {
+      "id": "rarely_wrong",
+      "name": "Wrong answers that look right",
+      "answers": 500,
+      "every": 10,
+      "fault_starts": 110,
+      "injected": 40,
+      "seen_by_alarm": 0,
+      "caught_by": null,
+      "caught_at": null,
+      "bad_at_catch": null,
+      "reason": null,
+      "catch_chance": 0.0906
+    }
+  ]
+}

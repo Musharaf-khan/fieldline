@@ -334,4 +334,4 @@ def test_board_warns_when_normal_answers_would_trip_the_alarm(project):
         x["raw"] = "broken {"
     write(project.runs / "trained.jsonl", [json.dumps(x) for x in lines])
     ev.evaluate(project)
-    assert "7 bad answers in 100" in p.build(project).warning
+    assert "gave 7 that were unusable" in p.build(project).warning

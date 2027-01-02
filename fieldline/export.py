@@ -7,6 +7,8 @@ from pathlib import Path
 
 from fieldline import schema
 from fieldline.dataset import DatasetRow
+from fieldline.drill import TooFewAnswers
+from fieldline.drill import build as build_drill
 from fieldline.evaluate import Paths, load_run, saved_metrics
 from fieldline.extract import ROOT, parse_output
 from fieldline.promotion import build as build_board
@@ -26,6 +28,8 @@ def check_site(folder: Path) -> int:
     schema.Metrics.model_validate(load("metrics.json"))
     if (folder / "board.json").exists():
         schema.Board.model_validate(load("board.json"))
+    if (folder / "drill.json").exists():
+        schema.Drill.model_validate(load("drill.json"))
     rows = [schema.ReportRow.model_validate(r) for r in load("reports.json")]
     for row in rows:
         detail = schema.ReportDetail.model_validate(load(f"reports/{row.id}.json"))
@@ -86,6 +90,10 @@ def export_site(paths: Paths, out: Path, snapshot_date: str | None = None, live_
         write("metrics.json", metrics.model_dump())
         if board:
             write("board.json", board.model_dump(by_alias=True))
+            try:
+                write("drill.json", build_drill(paths).model_dump())
+            except TooFewAnswers:
+                pass  # the page leaves the drill out when there is no file
         write("meta.json", schema.Meta(
             sample=False, snapshot_date=snapshot_date or _download_date(paths), report_count=len(rows),
             code_list=list(schema.CODES), components=list(schema.COMPONENTS), outcomes=list(schema.OUTCOMES),

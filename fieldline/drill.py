@@ -17,6 +17,10 @@ from fieldline.monitor import REVIEW_EVERY, REVIEW_SIZE, Monitor, is_bad
 from fieldline.promotion import FLOORS
 from fieldline.schema import Drill, DrillRun
 
+class TooFewAnswers(ValueError):
+    pass
+
+
 START = 100  # faults begin after this many good answers
 TASK = "outcome"
 
@@ -44,8 +48,8 @@ FAULTS = (
     ("healthy", "No fault", None, 0),
     ("broken", "Broken answers", _break, 4),
     ("misquoted", "Made-up quotes", _misquote, 4),
-    ("wrong", "Wrong but well-formed answers, often", _wrong, 4),
-    ("rarely_wrong", "Wrong but well-formed answers, rarely", _wrong, 10),
+    ("wrong", "Wrong answers that look right", _wrong, 4),
+    ("rarely_wrong", "Wrong answers that look right", _wrong, 10),
 )
 
 
@@ -84,7 +88,7 @@ def _good_answers(paths: Paths) -> list[tuple[DatasetRow, str, Label]]:
             outcome=e.outcome.value, cause_stated=e.cause.value is not None, source="ai",
         )))
     if len(good) < REVIEW_EVERY:
-        raise ValueError(f"The drill needs {REVIEW_EVERY} good answers from our model. There are {len(good)}.")
+        raise TooFewAnswers(f"The drill needs {REVIEW_EVERY} good answers from our model. There are {len(good)}.")
     return good[:REVIEW_EVERY]
 
 
@@ -110,7 +114,7 @@ def build(paths: Paths) -> Drill:
         # Faults the alarm can see never reach the review, so a chance only makes sense for the others.
         chance = chance_of_at_least(needed, REVIEW_EVERY, injected, REVIEW_SIZE) if injected and not bad else None
         runs.append(DrillRun(
-            id=key, name=name, answers=REVIEW_EVERY, fault_starts=START + every if damage else None, injected=injected,
+            id=key, name=name, answers=REVIEW_EVERY, every=every or None, fault_starts=START + every if damage else None, injected=injected,
             seen_by_alarm=bad, caught_by=caught_by, caught_at=caught_at, bad_at_catch=bad_at_catch, reason=reason,
             catch_chance=None if chance is None else round(chance, 4),
         ))
@@ -122,7 +126,8 @@ def as_text(drill: Drill) -> str:
     for r in drill.runs:
         end = f"caught by the {r.caught_by} at answer {r.caught_at}: {r.reason}" if r.caught_by else "NOT CAUGHT"
         end = end if r.injected else "no alarm, as it should be"
-        lines.append(f"\n{r.name}: {r.injected} of {r.answers} answers damaged\n  {end}")
+        rate = f" (1 in {r.every})" if r.every else ""
+        lines.append(f"\n{r.name}{rate}: {r.injected} of {r.answers} answers damaged\n  {end}")
         if r.catch_chance is not None:
             lines.append(f"  The alarm saw {r.seen_by_alarm}. One review catches this {r.catch_chance:.0%} of the time")
     return "\n".join(lines)

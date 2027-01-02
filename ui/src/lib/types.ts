@@ -160,6 +160,28 @@ export interface Board {
   tasks: BoardTask[];
 }
 
+export interface DrillRun {
+  id: string;
+  name: string;
+  answers: number;
+  every: number | null;
+  fault_starts: number | null;
+  injected: number;
+  seen_by_alarm: number;
+  caught_by: "alarm" | "review" | null;
+  caught_at: number | null;
+  bad_at_catch: number | null;
+  reason: string | null;
+  catch_chance: number | null;
+}
+
+export interface Drill {
+  sample: true;
+  task: string;
+  review_fails_at: number;
+  runs: DrillRun[];
+}
+
 export interface CorrectionChanges {
   problem_codes?: string[];
   component?: string | null;
